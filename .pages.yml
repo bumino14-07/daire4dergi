@@ -1,0 +1,38 @@
+media:
+  input: images/uploads
+  output: /images/uploads
+
+content:
+  - name: yazilar
+    label: Daire Dört Yazılar
+    type: file
+    path: content/yazilar.json
+    fields:
+      - name: yazilar
+        label: Yazı Listesi
+        type: object
+        list: true
+        fields:
+          - name: baslik
+            label: Başlık
+            type: string
+          - name: yazar
+            label: Yazar
+            type: string
+          - name: tarih
+            label: Tarih
+            type: date
+          - name: kategori
+            label: Kategori
+            type: select
+            options:
+              values: [Sinema, Mimari & Felsefe, Karikatür, Müzik, Genel]
+          - name: gorsel
+            label: Kapak Görseli
+            type: image
+          - name: ozet
+            label: Kısa Özet
+            type: text
+          - name: icerik
+            label: Yazı İçeriği
+            type: rich-text
