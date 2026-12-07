@@ -1,0 +1,26 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: "images/uploads"
+public_folder: "/images/uploads"
+
+collections:
+  - name: "dergi"
+    label: "Daire Dört Dergi"
+    files:
+      - label: "Yazılar"
+        name: "yazilar"
+        file: "content/yazilar.json"
+        fields:
+          - label: "Yazı Listesi"
+            name: "yazilar"
+            widget: "list"
+            fields:
+              - { label: "Başlık", name: "baslik", widget: "string" }
+              - { label: "Yazar", name: "yazar", widget: "string" }
+              - { label: "Tarih", name: "tarih", widget: "datetime", format: "DD.MM.YYYY", time_format: false }
+              - { label: "Kategori", name: "kategori", widget: "select", options: ["Sinema", "Mimari & Felsefe", "Karikatür", "Müzik", "Genel"] }
+              - { label: "Kapak Görseli", name: "gorsel", widget: "image", required: false }
+              - { label: "Kısa Özet", name: "ozet", widget: "text" }
+              - { label: "Yazı İçeriği", name: "icerik", widget: "markdown" }
