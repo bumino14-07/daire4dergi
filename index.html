@@ -1,7 +1,7 @@
 <!DOCTYPE HTML>
 <html lang="tr">
 <head>
-  <title>Daire Dört — Dijital Dergi</title>
+  <title>daire4 — Dijital Dergi</title>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
   <link rel="stylesheet" href="assets/css/main.css" />
@@ -21,7 +21,7 @@
 
     <!-- Giriş Ekranı -->
     <div id="intro">
-      <h1>DAİRE DÖRT</h1>
+      <h1>daire4</h1>
       <p>Sinema, mimari, felsefe, müzik ve karikatür üzerine bağımsız dijital yayın.<br />Ankara'dan.</p>
       <ul class="actions">
         <li><a href="#header" class="button icon solid solo fa-arrow-down scrolly">Devam</a></li>
@@ -30,7 +30,7 @@
 
     <!-- Üst Başlık -->
     <header id="header">
-      <a href="#" onclick="anaSayfayaDon(event)" class="logo">Daire Dört</a>
+      <a href="#" onclick="anaSayfayaDon(event)" class="logo">daire4</a>
     </header>
 
     <!-- Menü / Kategoriler -->
@@ -76,7 +76,7 @@
     <!-- Alt Bilgi -->
     <div id="copyright">
       <ul>
-        <li>&copy; Daire Dört Kolektif</li>
+        <li>&copy; daire4</li>
         <li>daire4.com.tr</li>
       </ul>
     </div>
@@ -100,7 +100,7 @@
       try {
         const res = await fetch('/content/yazilar.json?t=' + new Date().getTime());
         const data = await res.json();
-        tumYazilar = (data.yazilar || []).slice().reverse(); // En yeni yazı en üstte
+        tumYazilar = (data.yazilar || []).slice().reverse();
         yazilariGoster(tumYazilar);
       } catch (err) {
         document.getElementById('one-cikan-alan').innerHTML =
@@ -119,7 +119,6 @@
         return;
       }
 
-      // İlk yazıyı kapak (featured) yap
       const ilk = liste[0];
       const ilkIdx = tumYazilar.indexOf(ilk);
       const ilkGorsel = ilk.gorsel ? `<a href="#main" onclick="yaziAc(${ilkIdx}, event)" class="image main"><img src="${ilk.gorsel}" alt="${ilk.baslik || ''}" /></a>` : '';
@@ -138,7 +137,6 @@
         </article>
       `;
 
-      // Diğer yazıları alt ızgaraya diz
       liste.slice(1).forEach(yazi => {
         const idx = tumYazilar.indexOf(yazi);
         const gorselHtml = yazi.gorsel ? `<a href="#main" onclick="yaziAc(${idx}, event)" class="image fit"><img src="${yazi.gorsel}" alt="${yazi.baslik || ''}" /></a>` : '';
