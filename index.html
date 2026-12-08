@@ -1,205 +1,537 @@
-<!DOCTYPE HTML>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-  <title>daire4 — Dijital Dergi</title>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-  <link rel="stylesheet" href="assets/css/main.css" />
-  <noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>daire4 — bağımsız kültür kolektifi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,400&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
-    .yazi-meta { font-size: 0.85em; letter-spacing: 0.05em; text-transform: uppercase; color: #717981; margin-bottom: 1rem; }
-    .yazi-icerik img { max-width: 100%; height: auto; margin: 1.5rem 0; }
-    .yazi-icerik p { text-align: left; }
-    #yazi-detay { display: none; }
-    .bos-mesaj { text-align: center; padding: 3rem 1rem; color: #717981; }
-    #intro h1, #header .logo, #copyright { text-transform: none !important; }
+    :root {
+      --bg: #EFECE6;
+      --text: #1E1E1E;
+      --muted: #55534E;
+      --accent: #D4A338;
+      --accent-hover: #BF902A;
+      --purple: #6F42C1;
+      --purple-hover: #5A32A3;
+      --card-dark: #232323;
+      --max-w: 880px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Üst Menü */
+    header {
+      padding: 40px 0 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .logo {
+      font-size: 2.2rem;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      cursor: pointer;
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    nav button {
+      background: transparent;
+      border: none;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    nav button:hover {
+      background: rgba(212, 163, 56, 0.25);
+    }
+
+    nav button.active {
+      background: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Sayfa Geçişleri */
+    .page-section { display: none; animation: fadeIn 0.25s ease; }
+    .page-section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+      line-height: 1.2;
+    }
+
+    h2 {
+      font-size: 1.75rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    p {
+      font-size: 0.96rem;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    /* Butonlar */
+    .btn-accent {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--text);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-accent:hover { background: var(--accent-hover); }
+
+    .btn-purple {
+      display: inline-block;
+      background: var(--purple);
+      color: #fff;
+      border: none;
+      padding: 7px 16px;
+      border-radius: 5px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-purple:hover { background: var(--purple-hover); }
+
+    /* Hero / 2 Kolonlu Alanlar */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+      margin-bottom: 56px;
+    }
+
+    .hero-visual {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: var(--card-dark);
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #888;
+      font-size: 0.85rem;
+    }
+
+    .hero-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    /* 3'lü Yayın / Sayı Izgarası */
+    .issues-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 64px;
+    }
+
+    .issue-card {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .issue-card:hover { transform: translateY(-4px); }
+
+    .issue-cover {
+      width: 100%;
+      aspect-ratio: 3 / 4.2;
+      background: #D8D4CC;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 12px;
+    }
+
+    .issue-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .issue-label {
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    /* Biz Kimiz & Profiller */
+    .about-block {
+      margin-bottom: 64px;
+      max-width: 640px;
+    }
+
+    .team-grid {
+      display: flex;
+      gap: 40px;
+      margin-top: 32px;
+      flex-wrap: wrap;
+    }
+
+    .team-member {
+      text-align: center;
+    }
+
+    .avatar {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      border: 4px solid var(--accent);
+      overflow: hidden;
+      background: #D8D4CC;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .team-name {
+      font-size: 0.92rem;
+      font-weight: 400;
+    }
+
+    /* Etkinlikler */
+    .event-featured {
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 24px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .event-featured-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--card-dark);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .event-featured-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .event-tag {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .event-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .event-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 64px;
+    }
+
+    .event-card {
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .event-card-img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: var(--card-dark);
+      border-radius: 4px;
+      margin: 8px 0 10px;
+      overflow: hidden;
+    }
+
+    .event-card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .event-card h3 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .event-card .date {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Yazı Okuma Detayı */
+    #yazi-detay-modal {
+      display: none;
+      margin-bottom: 64px;
+    }
+
+    .detay-kapak {
+      width: 100%;
+      max-height: 460px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin: 20px 0 28px;
+    }
+
+    .detay-icerik p { margin-bottom: 18px; font-size: 1.02rem; }
+    .detay-icerik img { max-width: 100%; border-radius: 4px; margin: 16px 0; }
+
+    /* Bize Ulaşın / Footer */
+    .contact-block {
+      padding: 24px 0 64px;
+    }
+
+    .contact-links {
+      list-style: none;
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .contact-links li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.94rem;
+    }
+
+    .contact-links a:hover {
+      text-decoration: underline;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      stroke: var(--text);
+      fill: none;
+      stroke-width: 1.8;
+      flex-shrink: 0;
+    }
+
+    /* Mobil Uyumluluk */
+    @media (max-width: 720px) {
+      .hero-grid, .event-featured {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .issues-grid, .events-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      header {
+        padding: 28px 0 32px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .issues-grid, .events-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
-<body class="is-preload">
+<body>
 
-  <div id="wrapper" class="fade-in">
-
-    <!-- Giriş Ekranı -->
-    <div id="intro">
-      <h1>daire4</h1>
-      <p>Sinema, mimari, felsefe, müzik ve karikatür üzerine bağımsız dijital yayın.<br />Ankara'dan.</p>
-      <ul class="actions">
-        <li><a href="#header" class="button icon solid solo fa-arrow-down scrolly">Devam</a></li>
-      </ul>
-    </div>
-
-    <!-- Üst Başlık -->
-    <header id="header">
-      <a href="#" onclick="anaSayfayaDon(event)" class="logo">daire4</a>
+  <div class="container">
+    <!-- Üst Menü -->
+    <header>
+      <div class="logo" onclick="sayfaAc('anasayfa')">d4</div>
+      <nav>
+        <button id="nav-yayinlar" onclick="sayfaAc('yayinlar')">Yayınlar</button>
+        <button id="nav-etkinlikler" onclick="sayfaAc('etkinlikler')">Etkinlikler</button>
+        <button id="nav-hakkimizda" onclick="sayfaAc('hakkimizda')">Hakkımızda</button>
+        <button id="nav-iletisim" onclick="sayfaAc('iletisim')">İletişim</button>
+      </nav>
     </header>
 
-    <!-- Menü / Kategoriler -->
-    <nav id="nav">
-      <ul class="links" id="kategori-menu">
-        <li class="active"><a href="#main" onclick="kategoriFiltrele('Tümü', this)">Tümü</a></li>
-        <li><a href="#main" onclick="kategoriFiltrele('Sinema', this)">Sinema</a></li>
-        <li><a href="#main" onclick="kategoriFiltrele('Mimari & Felsefe', this)">Mimari & Felsefe</a></li>
-        <li><a href="#main" onclick="kategoriFiltrele('Karikatür', this)">Karikatür</a></li>
-        <li><a href="#main" onclick="kategoriFiltrele('Müzik', this)">Müzik</a></li>
-      </ul>
-    </nav>
-
-    <!-- Ana İçerik Alanı -->
-    <div id="main">
-      <!-- Yazı Listesi Görünümü -->
-      <div id="liste-gorunumu">
-        <div id="one-cikan-alan"></div>
-        <section class="posts" id="yazilar-izgara"></section>
+    <!-- 1. ANA SAYFA -->
+    <main id="page-anasayfa" class="page-section active">
+      <div class="hero-grid">
+        <div>
+          <p>burası daire 4. sadece bir sayfa değil, yeni bir alan. farklı disiplinlerin, düşüncelerin ve yaratıcı zihinlerin kesiştiği bağımsız bir kültür kolektifi. kendi kültürümüzü yaratıyor, sınırları kaldırıp birlikte üretiyoruz.</p>
+          <br />
+          <button class="btn-accent" onclick="sayfaAc('yayinlar')">Son Sayımızı Oku!</button>
+        </div>
+        <div class="hero-visual">
+          <!-- Kendi fotoğrafınızı GitHub images/hero.jpg olarak yükleyince otomatik görünür -->
+          <img src="images/hero.jpg" alt="daire4" onerror="this.style.display='none'" />
+        </div>
       </div>
 
-      <!-- Tekil Yazı Okuma Görünümü -->
-      <section class="post" id="yazi-detay">
-        <ul class="actions">
-          <li><a href="#main" onclick="anaSayfayaDon(event)" class="button small">← Tüm Yazılara Dön</a></li>
-        </ul>
-        <header class="major">
-          <span class="date" id="detay-tarih"></span>
-          <h1 id="detay-baslik"></h1>
-          <p class="yazi-meta" id="detay-meta"></p>
-        </header>
-        <div class="image main" id="detay-gorsel-kutu" style="display:none;">
-          <img id="detay-gorsel" src="" alt="" />
+      <!-- Son 3 Yayın / Sayı -->
+      <div class="issues-grid" id="anasayfa-yayinlar"></div>
+
+      <!-- Biz Kimiz -->
+      <div class="about-block">
+        <h2>Biz Kimiz ?</h2>
+        <p>ankara'da yaşayan ve farklı disiplinlerde üreten iki kişiyiz. tasarım, sanat, sinema ve müzik etrafındaki üretim pratiğimizi paylaşmak için daire 4'ü kurduk. kapı numaramızdan adını alan bu bağımsız mutfakta fikirler basılı işlere, seramiğe, metinlere ve ortak atölyelere dönüşüyor; aynı masaya oturmak isteyen herkese kapımız açık.</p>
+        <div class="team-grid">
+          <div class="team-member">
+            <div class="avatar"><img src="images/irmak.jpg" alt="Irmak Esi" onerror="this.style.display='none'" /></div>
+            <div class="team-name">Irmak Esi</div>
+          </div>
+          <div class="team-member">
+            <div class="avatar"><img src="images/bumin.jpg" alt="Bumin Ödağacıoğlu" onerror="this.style.display='none'" /></div>
+            <div class="team-name">Bumin Ödağacıoğlu</div>
+          </div>
         </div>
-        <div class="yazi-icerik" id="detay-icerik"></div>
-        <hr />
-        <ul class="actions">
-          <li><a href="#main" onclick="anaSayfayaDon(event)" class="button">← Tüm Yazılara Dön</a></li>
-        </ul>
-      </section>
-    </div>
+      </div>
 
-    <!-- Alt Bilgi -->
-    <div id="copyright">
-      <ul>
-        <li>&copy; daire4</li>
-        <li>daire4.com.tr</li>
-      </ul>
-    </div>
+      <!-- Bize Ulaşın -->
+      <div class="contact-block" id="footer-anasayfa"></div>
+    </main>
 
-  </div>
+    <!-- 2. YAYINLAR -->
+    <section id="page-yayinlar" class="page-section">
+      <div id="yayinlar-liste-alani">
+        <div class="hero-grid" id="one-cikan-sayi">
+          <div>
+            <span class="eyebrow">SAYI 03 · ARALIK 2026</span>
+            <h1>Aralık Sayısı<br />Yayında!</h1>
+            <p>yılın son sayısında; yavaşlayan ritme, kışa yaklaşırken değişen mekan hissine ve farklı disiplinlerin kesişimine odaklanıyoruz. sinema notlarından seramik üzerine denemelere, ses seçkilerinden kişisel kent gözlemlerine uzanan bu sayıda, kendi masamızdan çıkan işlerle açık çağrımıza kulak veren yeni sesleri bir araya getirdik.</p>
+            <button class="btn-accent" onclick="ilkYaziyiAc()">Sayımızı İncele!</button>
+          </div>
+          <div class="hero-visual" id="one-cikan-kapak">
+            <img src="images/kapak-aralik.jpg" alt="Aralık Sayısı" onerror="this.style.display='none'" />
+          </div>
+        </div>
 
-  <!-- Şablon Scriptleri -->
-  <script src="assets/js/jquery.min.js"></script>
-  <script src="assets/js/jquery.scrollex.min.js"></script>
-  <script src="assets/js/jquery.scrolly.min.js"></script>
-  <script src="assets/js/browser.min.js"></script>
-  <script src="assets/js/breakpoints.min.js"></script>
-  <script src="assets/js/util.js"></script>
-  <script src="assets/js/main.js"></script>
+        <div class="issues-grid" id="tum-yayinlar-izgara"></div>
+      </div>
 
-  <!-- Pages CMS Yazılarını Çeken Kod -->
-  <script>
-    let tumYazilar = [];
+      <!-- Tekil Yazı Okuma Ekranı -->
+      <div id="yazi-detay-modal">
+        <button class="btn-accent" style="margin-bottom:24px;" onclick="yayinListesineDon()">← Yayınlara Dön</button>
+        <span class="eyebrow" id="detay-meta"></span>
+        <h1 id="detay-baslik"></h1>
+        <img id="detay-gorsel" class="detay-kapak" src="" alt="" style="display:none;" />
+        <div id="detay-icerik" class="detay-icerik"></div>
+      </div>
 
-    async function yazilariYukle() {
-      try {
-        const res = await fetch('/content/yazilar.json?t=' + new Date().getTime());
-        const data = await res.json();
-        tumYazilar = (data.yazilar || []).slice().reverse();
-        yazilariGoster(tumYazilar);
-      } catch (err) {
-        document.getElementById('one-cikan-alan').innerHTML =
-          '<p class="bos-mesaj">Henüz yayınlanmış yazı yok veya içerik yüklenemedi.</p>';
-      }
-    }
+      <div class="contact-block" id="footer-yayinlar"></div>
+    </section>
 
-    function yazilariGoster(liste) {
-      const oneCikan = document.getElementById('one-cikan-alan');
-      const izgara = document.getElementById('yazilar-izgara');
-      oneCikan.innerHTML = '';
-      izgara.innerHTML = '';
+    <!-- 3. ETKİNLİKLER -->
+    <section id="page-etkinlikler" class="page-section">
+      <h1>Etkinliklerimiz</h1>
+      <p style="max-width:560px; margin-bottom:28px;">kolektif çatısı altında, ankara'da gerçekleştirdiğimiz atölye, pazarlar, gösterim ve daha birçok buluşmalarımız.</p>
 
-      if (!liste.length) {
-        oneCikan.innerHTML = '<p class="bos-mesaj">Bu kategoride henüz yazı yok.</p>';
-        return;
-      }
+      <!-- Öne Çıkan Etkinlik -->
+      <div class="event-featured">
+        <div class="event-featured-img">
+          <img src="images/seramik.jpg" alt="Seramik Atölyesi" onerror="this.style.display='none'" />
+        </div>
+        <div>
+          <span class="event-tag">atölye / yaklaşan etkinlik</span>
+          <div class="event-title">seramik atölyesi</div>
+          <p style="font-size:0.88rem; margin-bottom:10px;">form veya obje sınırlaması olmadan, herkesin aklındakini özgürce çamura dökeceği bağımsız bir atölye.</p>
+          <div class="event-meta">tarih: 12 aralık 2026 &nbsp; yer: studio rutubet</div>
+          <a href="https://instagram.com/daire4collective" target="_blank" class="btn-purple">Kayıt Ol</a>
+        </div>
+      </div>
 
-      const ilk = liste[0];
-      const ilkIdx = tumYazilar.indexOf(ilk);
-      const ilkGorsel = ilk.gorsel ? `<a href="#main" onclick="yaziAc(${ilkIdx}, event)" class="image main"><img src="${ilk.gorsel}" alt="${ilk.baslik || ''}" /></a>` : '';
-
-      oneCikan.innerHTML = `
-        <article class="post featured">
-          <header class="major">
-            <span class="date">${ilk.tarih || ''} ${ilk.kategori ? ' · ' + ilk.kategori : ''}</span>
-            <h2><a href="#main" onclick="yaziAc(${ilkIdx}, event)">${ilk.baslik || 'Başlıksız'}</a></h2>
-            <p>${ilk.ozet || ''}</p>
-          </header>
-          ${ilkGorsel}
-          <ul class="actions special">
-            <li><a href="#main" onclick="yaziAc(${ilkIdx}, event)" class="button large">Yazıyı Oku</a></li>
-          </ul>
-        </article>
-      `;
-
-      liste.slice(1).forEach(yazi => {
-        const idx = tumYazilar.indexOf(yazi);
-        const gorselHtml = yazi.gorsel ? `<a href="#main" onclick="yaziAc(${idx}, event)" class="image fit"><img src="${yazi.gorsel}" alt="${yazi.baslik || ''}" /></a>` : '';
-        izgara.innerHTML += `
-          <article>
-            <header>
-              <span class="date">${yazi.tarih || ''} ${yazi.kategori ? ' · ' + yazi.kategori : ''}</span>
-              <h2><a href="#main" onclick="yaziAc(${idx}, event)">${yazi.baslik || 'Başlıksız'}</a></h2>
-            </header>
-            ${gorselHtml}
-            <p>${yazi.ozet || ''}</p>
-            <ul class="actions special">
-              <li><a href="#main" onclick="yaziAc(${idx}, event)" class="button">Devamını Oku</a></li>
-            </ul>
-          </article>
-        `;
-      });
-    }
-
-    function yaziAc(index, e) {
-      if (e) e.preventDefault();
-      const yazi = tumYazilar[index];
-      if (!yazi) return;
-
-      document.getElementById('detay-tarih').textContent = yazi.tarih || '';
-      document.getElementById('detay-baslik').textContent = yazi.baslik || '';
-      document.getElementById('detay-meta').textContent = [yazi.yazar, yazi.kategori].filter(Boolean).join('  ·  ');
-
-      const gorselKutu = document.getElementById('detay-gorsel-kutu');
-      if (yazi.gorsel) {
-        document.getElementById('detay-gorsel').src = yazi.gorsel;
-        gorselKutu.style.display = 'block';
-      } else {
-        gorselKutu.style.display = 'none';
-      }
-
-      document.getElementById('detay-icerik').innerHTML = marked.parse(yazi.icerik || '');
-      document.getElementById('liste-gorunumu').style.display = 'none';
-      document.getElementById('yazi-detay').style.display = 'block';
-      document.getElementById('main').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function anaSayfayaDon(e) {
-      if (e) e.preventDefault();
-      document.getElementById('yazi-detay').style.display = 'none';
-      document.getElementById('liste-gorunumu').style.display = 'block';
-    }
-
-    function kategoriFiltrele(kategori, el) {
-      document.querySelectorAll('#kategori-menu li').forEach(li => li.classList.remove('active'));
-      el.parentElement.classList.add('active');
-      anaSayfayaDon();
-
-      if (kategori === 'Tümü') {
-        yazilariGoster(tumYazilar);
-      } else {
-        yazilariGoster(tumYazilar.filter(y => y.kategori === kategori));
-      }
-    }
-
-    yazilariYukle();
-  </script>
-
-</body>
-</html>
+      <!-- Diğer Etkinlikler -->
+      <div class="events-grid">
+        <div class="event-card">
+          <span class="event-tag">atölye / yaklaşan etkinlik</span>
+          <div class="event-card-img"></div>
+          <h3>seramik atölyesi</h3>
+          <div class="date">1
