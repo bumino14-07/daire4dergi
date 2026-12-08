@@ -39,7 +39,6 @@
       padding: 0 24px;
     }
 
-    /* Üst Menü */
     header {
       padding: 40px 0 48px;
       display: flex;
@@ -74,16 +73,9 @@
       transition: background 0.2s ease;
     }
 
-    nav button:hover {
-      background: rgba(212, 163, 56, 0.25);
-    }
+    nav button:hover { background: rgba(212, 163, 56, 0.25); }
+    nav button.active { background: var(--accent); font-weight: 500; }
 
-    nav button.active {
-      background: var(--accent);
-      font-weight: 500;
-    }
-
-    /* Sayfa Geçişleri */
     .page-section { display: none; animation: fadeIn 0.25s ease; }
     .page-section.active { display: block; }
 
@@ -113,7 +105,6 @@
       margin-bottom: 16px;
     }
 
-    /* Butonlar */
     .btn-accent {
       display: inline-block;
       background: var(--accent);
@@ -146,7 +137,6 @@
 
     .btn-purple:hover { background: var(--purple-hover); }
 
-    /* Hero / 2 Kolonlu Alanlar */
     .hero-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -184,7 +174,6 @@
       display: block;
     }
 
-    /* 3'lü Yayın / Sayı Izgarası */
     .issues-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -228,7 +217,6 @@
       color: var(--text);
     }
 
-    /* Biz Kimiz & Profiller */
     .about-block {
       margin-bottom: 64px;
       max-width: 640px;
@@ -241,9 +229,7 @@
       flex-wrap: wrap;
     }
 
-    .team-member {
-      text-align: center;
-    }
+    .team-member { text-align: center; }
 
     .avatar {
       width: 130px;
@@ -266,12 +252,8 @@
       object-fit: cover;
     }
 
-    .team-name {
-      font-size: 0.92rem;
-      font-weight: 400;
-    }
+    .team-name { font-size: 0.92rem; font-weight: 400; }
 
-    /* Etkinlikler */
     .event-featured {
       border: 2px solid var(--accent);
       border-radius: 8px;
@@ -357,7 +339,6 @@
       color: var(--muted);
     }
 
-    /* Yazı Okuma Detayı */
     #yazi-detay-modal {
       display: none;
       margin-bottom: 64px;
@@ -374,10 +355,7 @@
     .detay-icerik p { margin-bottom: 18px; font-size: 1.02rem; }
     .detay-icerik img { max-width: 100%; border-radius: 4px; margin: 16px 0; }
 
-    /* Bize Ulaşın / Footer */
-    .contact-block {
-      padding: 24px 0 64px;
-    }
+    .contact-block { padding: 24px 0 64px; }
 
     .contact-links {
       list-style: none;
@@ -394,9 +372,7 @@
       font-size: 0.94rem;
     }
 
-    .contact-links a:hover {
-      text-decoration: underline;
-    }
+    .contact-links a:hover { text-decoration: underline; }
 
     .icon {
       width: 18px;
@@ -407,31 +383,20 @@
       flex-shrink: 0;
     }
 
-    /* Mobil Uyumluluk */
     @media (max-width: 720px) {
-      .hero-grid, .event-featured {
-        grid-template-columns: 1fr;
-        gap: 24px;
-      }
-      .issues-grid, .events-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      header {
-        padding: 28px 0 32px;
-      }
+      .hero-grid, .event-featured { grid-template-columns: 1fr; gap: 24px; }
+      .issues-grid, .events-grid { grid-template-columns: repeat(2, 1fr); }
+      header { padding: 28px 0 32px; }
     }
 
     @media (max-width: 480px) {
-      .issues-grid, .events-grid {
-        grid-template-columns: 1fr;
-      }
+      .issues-grid, .events-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <!-- Üst Menü -->
     <header>
       <div class="logo" onclick="sayfaAc('anasayfa')">d4</div>
       <nav>
@@ -442,7 +407,6 @@
       </nav>
     </header>
 
-    <!-- 1. ANA SAYFA -->
     <main id="page-anasayfa" class="page-section active">
       <div class="hero-grid">
         <div>
@@ -451,15 +415,12 @@
           <button class="btn-accent" onclick="sayfaAc('yayinlar')">Son Sayımızı Oku!</button>
         </div>
         <div class="hero-visual">
-          <!-- Kendi fotoğrafınızı GitHub images/hero.jpg olarak yükleyince otomatik görünür -->
           <img src="images/hero.jpg" alt="daire4" onerror="this.style.display='none'" />
         </div>
       </div>
 
-      <!-- Son 3 Yayın / Sayı -->
       <div class="issues-grid" id="anasayfa-yayinlar"></div>
 
-      <!-- Biz Kimiz -->
       <div class="about-block">
         <h2>Biz Kimiz ?</h2>
         <p>ankara'da yaşayan ve farklı disiplinlerde üreten iki kişiyiz. tasarım, sanat, sinema ve müzik etrafındaki üretim pratiğimizi paylaşmak için daire 4'ü kurduk. kapı numaramızdan adını alan bu bağımsız mutfakta fikirler basılı işlere, seramiğe, metinlere ve ortak atölyelere dönüşüyor; aynı masaya oturmak isteyen herkese kapımız açık.</p>
@@ -475,11 +436,9 @@
         </div>
       </div>
 
-      <!-- Bize Ulaşın -->
       <div class="contact-block" id="footer-anasayfa"></div>
     </main>
 
-    <!-- 2. YAYINLAR -->
     <section id="page-yayinlar" class="page-section">
       <div id="yayinlar-liste-alani">
         <div class="hero-grid" id="one-cikan-sayi">
@@ -497,7 +456,6 @@
         <div class="issues-grid" id="tum-yayinlar-izgara"></div>
       </div>
 
-      <!-- Tekil Yazı Okuma Ekranı -->
       <div id="yazi-detay-modal">
         <button class="btn-accent" style="margin-bottom:24px;" onclick="yayinListesineDon()">← Yayınlara Dön</button>
         <span class="eyebrow" id="detay-meta"></span>
@@ -509,12 +467,10 @@
       <div class="contact-block" id="footer-yayinlar"></div>
     </section>
 
-    <!-- 3. ETKİNLİKLER -->
     <section id="page-etkinlikler" class="page-section">
       <h1>Etkinliklerimiz</h1>
       <p style="max-width:560px; margin-bottom:28px;">kolektif çatısı altında, ankara'da gerçekleştirdiğimiz atölye, pazarlar, gösterim ve daha birçok buluşmalarımız.</p>
 
-      <!-- Öne Çıkan Etkinlik -->
       <div class="event-featured">
         <div class="event-featured-img">
           <img src="images/seramik.jpg" alt="Seramik Atölyesi" onerror="this.style.display='none'" />
@@ -528,10 +484,162 @@
         </div>
       </div>
 
-      <!-- Diğer Etkinlikler -->
       <div class="events-grid">
         <div class="event-card">
           <span class="event-tag">atölye / yaklaşan etkinlik</span>
           <div class="event-card-img"></div>
           <h3>seramik atölyesi</h3>
-          <div class="date">1
+          <div class="date">12 aralık 2026</div>
+        </div>
+        <div class="event-card">
+          <span class="event-tag">atölye / yaklaşan etkinlik</span>
+          <div class="event-card-img"></div>
+          <h3>seramik atölyesi</h3>
+          <div class="date">12 aralık 2026</div>
+        </div>
+        <div class="event-card">
+          <span class="event-tag">atölye / yaklaşan etkinlik</span>
+          <div class="event-card-img"></div>
+          <h3>seramik atölyesi</h3>
+          <div class="date">12 aralık 2026</div>
+        </div>
+      </div>
+
+      <div class="contact-block" id="footer-etkinlikler"></div>
+    </section>
+
+    <section id="page-hakkimizda" class="page-section">
+      <div class="about-block">
+        <h1>Nasıl Başladık ?</h1>
+        <p>her şey kapı numaramızın ardındaki gündelik üretim ve merak haliyle başladı. tasarım, sanat, sinema ve müzikle kurduğumuz bağdan çıkan fikirleri görünür kılmak, elle tutulur nesnelere ve ortak metinlere dönüştürmek istedik. tek bir büyük planla değil; bir çizim, bir seramik denemesi, bir yazı ya da bir buluşma fikriyle adım adım ilerledik. bugün de aynı merakla, kendi üretimimizi paylaşırken yeni seslerle birlikte çoğalmaya devam ediyoruz.</p>
+      </div>
+
+      <div class="about-block">
+        <h2>Biz Kimiz ?</h2>
+        <p>ankara'da yaşayan ve farklı disiplinlerde üreten iki kişiyiz. tasarım, sanat, sinema ve müzik etrafındaki üretim pratiğimizi paylaşmak için daire 4'ü kurduk. kapı numaramızdan adını alan bu bağımsız mutfakta fikirler basılı işlere, seramiğe, metinlere ve ortak atölyelere dönüşüyor; aynı masaya oturmak isteyen herkese kapımız açık.</p>
+        <div class="team-grid">
+          <div class="team-member">
+            <div class="avatar"><img src="images/irmak.jpg" alt="Irmak Esi" onerror="this.style.display='none'" /></div>
+            <div class="team-name">Irmak Esi</div>
+          </div>
+          <div class="team-member">
+            <div class="avatar"><img src="images/bumin.jpg" alt="Bumin Ödağacıoğlu" onerror="this.style.display='none'" /></div>
+            <div class="team-name">Bumin Ödağacıoğlu</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-block" id="footer-hakkimizda"></div>
+    </section>
+
+    <section id="page-iletisim" class="page-section">
+      <div class="contact-block" style="padding-top:0;" id="footer-iletisim"></div>
+    </section>
+  </div>
+
+  <script>
+    const contactHTML = `
+      <h2>Bize Ulaşın!</h2>
+      <p style="max-width:460px;">birlikte üretmek, bir fikir paylaşmak ya da sadece selam vermek için buradayız. bize yazabilirsin.</p>
+      <ul class="contact-links">
+        <li>
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <a href="https://daire4.com.tr">daire4.com.tr</a>
+        </li>
+        <li>
+          <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <a href="mailto:daire4collective@gmail.com">daire4collective@gmail.com</a>
+        </li>
+        <li>
+          <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          <a href="https://instagram.com/daire4collective" target="_blank">daire4collective</a>
+        </li>
+      </ul>
+    `;
+
+    ['anasayfa', 'yayinlar', 'etkinlikler', 'hakkimizda', 'iletisim'].forEach(id => {
+      document.getElementById('footer-' + id).innerHTML = contactHTML;
+    });
+
+    function sayfaAc(sayfa) {
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById('page-' + sayfa).classList.add('active');
+      const navBtn = document.getElementById('nav-' + sayfa);
+      if (navBtn) navBtn.classList.add('active');
+      if (sayfa === 'yayinlar') yayinListesineDon();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    let tumYazilar = [];
+
+    async function yazilariYukle() {
+      try {
+        const res = await fetch('/content/yazilar.json?t=' + Date.now());
+        const data = await res.json();
+        tumYazilar = (data.yazilar || []).slice().reverse();
+        yayinlariCiz();
+      } catch (e) {
+        console.error('Yazılar yüklenemedi:', e);
+      }
+    }
+
+    function kartOlustur(yazi, index) {
+      const gorsel = yazi.gorsel
+        ? `<img src="${yazi.gorsel}" alt="${yazi.baslik || ''}" />`
+        : `<span>${yazi.baslik || 'daire4'}</span>`;
+      return `
+        <div class="issue-card" onclick="yaziAc(${index})">
+          <div class="issue-cover">${gorsel}</div>
+          <div class="issue-label">${yazi.baslik || 'başlıksız'}</div>
+        </div>
+      `;
+    }
+
+    function yayinlariCiz() {
+      const anaAlan = document.getElementById('anasayfa-yayinlar');
+      const tumAlan = document.getElementById('tum-yayinlar-izgara');
+
+      if (!tumYazilar.length) {
+        anaAlan.innerHTML = '';
+        tumAlan.innerHTML = '<p style="color:var(--muted);">Henüz yayın eklenmedi.</p>';
+        return;
+      }
+
+      anaAlan.innerHTML = tumYazilar.slice(0, 3).map((y, i) => kartOlustur(y, i)).join('');
+      tumAlan.innerHTML = tumYazilar.map((y, i) => kartOlustur(y, i)).join('');
+    }
+
+    function ilkYaziyiAc() {
+      if (tumYazilar.length) yaziAc(0);
+    }
+
+    function yaziAc(index) {
+      const yazi = tumYazilar[index];
+      if (!yazi) return;
+      sayfaAc('yayinlar');
+      document.getElementById('yayinlar-liste-alani').style.display = 'none';
+      document.getElementById('yazi-detay-modal').style.display = 'block';
+      document.getElementById('detay-meta').textContent = [yazi.tarih, yazi.kategori, yazi.yazar].filter(Boolean).join(' · ');
+      document.getElementById('detay-baslik').textContent = yazi.baslik || '';
+
+      const img = document.getElementById('detay-gorsel');
+      if (yazi.gorsel) {
+        img.src = yazi.gorsel;
+        img.style.display = 'block';
+      } else {
+        img.style.display = 'none';
+      }
+      document.getElementById('detay-icerik').innerHTML = marked.parse(yazi.icerik || '');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function yayinListesineDon() {
+      document.getElementById('yazi-detay-modal').style.display = 'none';
+      document.getElementById('yayinlar-liste-alani').style.display = 'block';
+    }
+
+    yazilariYukle();
+  </script>
+</body>
+</html>
