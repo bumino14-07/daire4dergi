@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>daire4 — panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #EFECE6;
+      --ink: #1E1E1E;
+      --ink-soft: #232323;
+      --muted: #55534E;
+      --accent: #D4A338;
+      --accent-hover: #BF902A;
+      --purple: #6F42C1;
+      --purple-hover: #5A32A3;
+      --paper: #F7F5F0;
+      --line: #1E1E1E;
+      --shadow: 4px 4px 0 var(--ink);
+      --shadow-sm: 3px 3px 0 var(--ink);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      background-image: radial-gradient(var(--ink) 0.6px, transparent 0.6px);
+      background-size: 22px 22px;
+      background-position: -11px -11px;
+    }
+
+    .mono { font-family: 'DM Mono', monospace; }
+
+    /* ---------- LOGIN ---------- */
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .login-card { width: 100%; max-width: 360px; background: var(--paper); border: 2px solid var(--line); box-shadow: var(--shadow); padding: 32px 28px; }
+    .login-mark { font-size: 3rem; font-weight: 500; letter-spacing: -0.04em; line-height: 1; margin-bottom: 4px; }
+    .login-sub { font-size: 0.8rem; color: var(--muted); text-transform: lowercase; letter-spacing: 0.04em; margin-bottom: 28px; }
+
+    label { display: block; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+
+    input, textarea, select {
+      width: 100%; font-family: inherit; font-size: 0.92rem; color: var(--ink);
+      background: #fff; border: 2px solid var(--line); padding: 9px 12px; margin-bottom: 16px;
+    }
+    input:focus, textarea:focus, select:focus { outline: none; box-shadow: var(--shadow-sm); }
+    textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+
+    .login-err { font-size: 0.82rem; color: #C0392B; margin: -6px 0 14px; display: none; }
+
+    .btn {
+      display: inline-block; font-family: inherit; font-size: 0.88rem; font-weight: 500;
+      border: 2px solid var(--line); padding: 9px 18px; cursor: pointer;
+      background: var(--accent); color: var(--ink); box-shadow: var(--shadow-sm);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn[disabled] { opacity: 0.6; pointer-events: none; }
+    .btn.full { width: 100%; }
+    .btn.purple { background: var(--purple); color: #fff; }
+    .btn.ghost { background: var(--paper); }
+    .btn.danger { background: #E4572E; color: #fff; }
+    .btn.sm { padding: 5px 11px; font-size: 0.78rem; box-shadow: 2px 2px 0 var(--ink); }
+
+    /* ---------- APP SHELL ---------- */
+    .app { display: none; min-height: 100vh; }
+    .app.on { display: grid; grid-template-columns: 236px 1fr; }
+
+    aside {
+      background: var(--ink-soft); color: var(--bg); border-right: 2px solid var(--line);
+      padding: 26px 18px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+    }
+    .brand { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+    .brand .d4 { font-size: 2rem; font-weight: 500; letter-spacing: -0.04em; color: var(--accent); }
+    .brand .tag { font-size: 0.72rem; color: #9b9790; text-transform: lowercase; }
+    .brand-line { font-size: 0.68rem; color: #78746d; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 26px; }
+    .nav-group { font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: #6f6b64; margin: 18px 0 8px; }
+    .navlink {
+      display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+      font-family: inherit; font-size: 0.9rem; color: var(--bg); background: transparent;
+      border: 2px solid transparent; padding: 8px 10px; cursor: pointer; margin-bottom: 3px;
+    }
+    .navlink:hover { background: #2f2f2f; }
+    .navlink.active { background: var(--accent); color: var(--ink); border: 2px solid var(--ink); box-shadow: 3px 3px 0 #000; font-weight: 500; }
+    .navlink .dot { width: 9px; height: 9px; border: 2px solid currentColor; flex-shrink: 0; }
+    .navlink.active .dot { background: var(--ink); }
+    .nav-count { margin-left: auto; font-size: 0.72rem; opacity: 0.75; }
+    .nav-demo { margin-left: auto; font-size: 0.56rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.55; }
+
+    .side-foot { margin-top: auto; border-top: 1px dashed #4a4a4a; padding-top: 16px; }
+    .side-user { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .side-ava { width: 34px; height: 34px; background: var(--purple); border: 2px solid var(--bg); display: flex; align-items: center; justify-content: center; font-size: 0.82rem; color: #fff; flex-shrink: 0; }
+    .side-user b { font-size: 0.82rem; font-weight: 500; }
+    .side-user span { display: block; font-size: 0.68rem; color: #9b9790; }
+
+    /* ---------- MAIN ---------- */
+    main { padding: 30px 36px 60px; max-width: 1040px; }
+    .topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 26px; flex-wrap: wrap; }
+    .topbar h1 { font-size: 1.9rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; }
+    .topbar .crumb { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; display: block; }
+
+    .page { display: none; }
+    .page.on { display: block; animation: pop 0.2s ease; }
+    @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .demo-note { font-size: 0.74rem; color: var(--muted); background: rgba(212,163,56,0.18); border: 1.5px solid var(--accent); padding: 8px 12px; margin-bottom: 20px; display: inline-block; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 30px; }
+    .tile { border: 2px solid var(--line); box-shadow: var(--shadow); padding: 16px 16px 14px; position: relative; overflow: hidden; }
+    .tile.gold { background: var(--accent); }
+    .tile.purple { background: var(--purple); color: #fff; }
+    .tile.paper { background: var(--paper); }
+    .tile.ink { background: var(--ink-soft); color: var(--bg); }
+    .tile .k { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; }
+    .tile .v { font-size: 2.4rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1; margin-top: 8px; }
+    .tile .d { font-size: 0.72rem; margin-top: 6px; opacity: 0.85; }
+    .tile .glyph { position: absolute; right: -8px; bottom: -14px; font-size: 3.6rem; opacity: 0.18; font-weight: 500; }
+
+    .panel { background: var(--paper); border: 2px solid var(--line); box-shadow: var(--shadow); margin-bottom: 26px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 2px solid var(--line); flex-wrap: wrap; }
+    .panel-head h2 { font-size: 1.05rem; font-weight: 500; letter-spacing: -0.01em; }
+    .panel-head .sub { font-size: 0.74rem; color: var(--muted); }
+    .panel-body { padding: 6px 0; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 10px 18px; border-bottom: 1px solid #d8d4cc; }
+    td { padding: 12px 18px; font-size: 0.9rem; border-bottom: 1px solid #e6e2db; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #efeae1; }
+    .row-title { font-weight: 500; }
+    .row-sub { font-size: 0.76rem; color: var(--muted); }
+    .thumb { width: 44px; height: 44px; border: 2px solid var(--line); object-fit: cover; display: block; background: #d8d4cc; flex-shrink: 0; }
+
+    .chip { display: inline-block; font-size: 0.68rem; letter-spacing: 0.04em; padding: 2px 9px; border: 1.5px solid var(--line); background: #fff; text-transform: lowercase; }
+    .chip.sinema { background: var(--accent); }
+    .chip.mimari { background: #cdbce8; }
+    .chip.karikatur { background: #f3d1c4; }
+    .chip.muzik { background: #bfe0d2; }
+    .chip.genel { background: #fff; }
+
+    .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; }
+    .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2e9e5b; }
+
+    .cell-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .two-col { display: grid; grid-template-columns: 1.4fr 1fr; gap: 26px; align-items: start; }
+
+    .msg-item { display: flex; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #e6e2db; }
+    .msg-item:last-child { border-bottom: none; }
+    .msg-ava { width: 36px; height: 36px; border: 2px solid var(--line); background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 500; flex-shrink: 0; }
+    .msg-item.unread .msg-ava { background: var(--purple); color: #fff; }
+    .msg-main b { font-size: 0.88rem; font-weight: 500; }
+    .msg-main p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .msg-time { margin-left: auto; font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
+
+    .empty { padding: 30px 18px; text-align: center; color: var(--muted); font-size: 0.88rem; }
+
+    /* ---------- DRAWER ---------- */
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(30,30,30,0.45); z-index: 40; }
+    .overlay.on { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: 0; height: 100vh; width: 440px; max-width: 94vw;
+      background: var(--paper); border-left: 2px solid var(--line); box-shadow: -6px 0 0 var(--ink);
+      z-index: 50; transform: translateX(100%); transition: transform 0.22s ease; overflow-y: auto;
+    }
+    .drawer.on { transform: translateX(0); }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 2px solid var(--line); position: sticky; top: 0; background: var(--paper); }
+    .drawer-head h3 { font-size: 1.1rem; font-weight: 500; }
+    .x { font-family: inherit; font-size: 1.1rem; background: none; border: 2px solid var(--line); width: 30px; height: 30px; cursor: pointer; line-height: 1; }
+    .drawer-body { padding: 22px 24px 30px; }
+    .drawer-foot { display: flex; gap: 10px; padding: 16px 24px; border-top: 2px solid var(--line); position: sticky; bottom: 0; background: var(--paper); }
+    .form-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field-note { font-size: 0.7rem; color: var(--muted); margin: -10px 0 16px; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+      background: var(--ink-soft); color: var(--bg); border: 2px solid var(--line); box-shadow: var(--shadow);
+      padding: 11px 20px; font-size: 0.86rem; z-index: 60; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease; max-width: 90vw;
+    }
+    .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast b { color: var(--accent); }
+
+    @media (max-width: 860px) {
+      .app.on { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; }
+      aside .nav-group, .side-foot { display: none; }
+      .navlink { width: auto; margin: 0; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .two-col { grid-template-columns: 1fr; }
+      main { padding: 22px 18px 48px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== LOGIN ===================== -->
+  <div class="login-wrap" id="login">
+    <div class="login-card">
+      <div class="login-mark">d4</div>
+      <div class="login-sub">bağımsız kültür kolektifi — yönetim</div>
+      <form onsubmit="event.preventDefault(); girisYap();">
+        <label for="u">kullanıcı</label>
+        <input id="u" type="text" autocomplete="username" />
+        <label for="p">parola</label>
+        <input id="p" type="password" autocomplete="current-password" />
+        <div class="login-err" id="login-err"></div>
+        <button class="btn full" id="login-btn" type="submit">panele gir →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== APP ===================== -->
+  <div class="app" id="app">
+    <aside>
+      <div>
+        <div class="brand"><span class="d4">d4</span><span class="tag">panel</span></div>
+        <div class="brand-line">sayı 03 · aralık 2026</div>
+
+        <div class="nav-group">içerik</div>
+        <button class="navlink active" data-page="panel" onclick="git('panel')"><span class="dot"></span>genel bakış</button>
+        <button class="navlink" data-page="yazilar" onclick="git('yazilar')"><span class="dot"></span>yazılar<span class="nav-count" id="c-yazilar">0</span></button>
+
+        <div class="nav-group">kolektif (demo)</div>
+        <button class="navlink" data-page="etkinlikler" onclick="git('etkinlikler')"><span class="dot"></span>etkinlikler<span class="nav-demo">demo</span></button>
+        <button class="navlink" data-page="mesajlar" onclick="git('mesajlar')"><span class="dot"></span>mesajlar<span class="nav-demo">demo</span></button>
+      </div>
+
+      <div class="side-foot">
+        <div class="side-user">
+          <div class="side-ava" id="side-ava">··</div>
+          <div><b id="side-name">—</b><span>editör</span></div>
+        </div>
+        <button class="btn ghost sm" onclick="cikis()">çıkış yap</button>
+      </div>
+    </aside>
+
+    <main>
+      <!-- PANEL -->
+      <section class="page on" id="page-panel">
+        <div class="topbar">
+          <div><span class="crumb">başlangıç</span><h1 id="hello">merhaba 👋</h1></div>
+          <button class="btn" onclick="yeniYazi()">+ yeni yazı</button>
+        </div>
+
+        <div class="stats">
+          <div class="tile gold"><div class="k">yayında yazı</div><div class="v" id="t-yazi">0</div><div class="d">canlı içerik</div><div class="glyph">¶</div></div>
+          <div class="tile purple"><div class="k">toplam okunma</div><div class="v">4.812</div><div class="d">demo veri</div><div class="glyph">◎</div></div>
+          <div class="tile paper"><div class="k">yaklaşan etkinlik</div><div class="v">2</div><div class="d">demo veri</div><div class="glyph">◆</div></div>
+          <div class="tile ink"><div class="k">yeni mesaj</div><div class="v">3</div><div class="d">demo veri</div><div class="glyph">✉</div></div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-head"><h2>son yazılar</h2><button class="btn ghost sm" onclick="git('yazilar')">tümü →</button></div>
+            <div class="panel-body"><table><tbody id="son-yazilar"></tbody></table></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>çağrı kutusu</h2><span class="sub">demo</span></div>
+            <div class="panel-body" id="basvuru-liste"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- YAZILAR (gerçek) -->
+      <section class="page" id="page-yazilar">
+        <div class="topbar">
+          <div><span class="crumb">içerik · canlı</span><h1>yazılar</h1></div>
+          <button class="btn" onclick="yeniYazi()">+ yeni yazı</button>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>tüm yazılar</h2>
+            <select id="kat-filtre" style="width:auto;margin:0;padding:6px 10px;box-shadow:var(--shadow-sm);" onchange="yazilariCiz()">
+              <option value="">tüm kategoriler</option>
+              <option>Sinema</option><option>Mimari & Felsefe</option><option>Karikatür</option><option>Müzik</option><option>Genel</option>
+            </select>
+          </div>
+          <div class="panel-body">
+            <table>
+              <thead><tr><th>yazı</th><th>kategori</th><th>yazar</th><th>durum</th><th style="text-align:right;">işlem</th></tr></thead>
+              <tbody id="yazilar-tablo"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ETKINLIKLER (demo) -->
+      <section class="page" id="page-etkinlikler">
+        <div class="topbar"><div><span class="crumb">kolektif</span><h1>etkinlikler</h1></div></div>
+        <div class="demo-note">bu bölüm şimdilik gösterimdir — kaydetme henüz bağlı değil. istenirse sonra canlıya bağlanır.</div>
+        <div class="panel">
+          <div class="panel-head"><h2>atölye & buluşmalar</h2><span class="sub">ankara</span></div>
+          <div class="panel-body">
+            <table>
+              <thead><tr><th>etkinlik</th><th>tür</th><th>tarih</th><th>yer</th><th>kayıt</th></tr></thead>
+              <tbody id="etkinlik-tablo"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MESAJLAR (demo) -->
+      <section class="page" id="page-mesajlar">
+        <div class="topbar"><div><span class="crumb">kolektif</span><h1>mesajlar</h1></div></div>
+        <div class="demo-note">bu bölüm şimdilik gösterimdir.</div>
+        <div class="panel">
+          <div class="panel-head"><h2>iletişim kutusu</h2><span class="sub">daire4collective@gmail.com</span></div>
+          <div class="panel-body" id="mesaj-liste"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================== DRAWER ===================== -->
+  <div class="overlay" id="overlay" onclick="drawerKapat()"></div>
+  <div class="drawer" id="drawer">
+    <div class="drawer-head"><h3 id="drawer-title">yeni yazı</h3><button class="x" onclick="drawerKapat()">×</button></div>
+    <div class="drawer-body">
+      <label>başlık</label>
+      <input id="f-baslik" type="text" placeholder="yazının başlığı" />
+      <div class="form-row2">
+        <div><label>yazar</label><input id="f-yazar" type="text" placeholder="isim" /></div>
+        <div><label>tarih</label><input id="f-tarih" type="date" /></div>
+      </div>
+      <label>kategori</label>
+      <select id="f-kategori"><option>Sinema</option><option>Mimari & Felsefe</option><option>Karikatür</option><option>Müzik</option><option>Genel</option></select>
+      <label>kapak görseli</label>
+      <input id="f-gorsel" type="text" placeholder="images/uploads/…" />
+      <p class="field-note">site bu alanı kapak olarak kullanır (opsiyonel).</p>
+      <label>kısa özet</label>
+      <textarea id="f-ozet" style="min-height:70px;" placeholder="iki cümlelik tanıtım"></textarea>
+      <label>yazı içeriği</label>
+      <textarea id="f-icerik" placeholder="markdown yazabilirsin…"></textarea>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn full" id="kaydet-btn" onclick="yaziKaydet()">kaydet & yayınla</button>
+      <button class="btn ghost" onclick="drawerKapat()">vazgeç</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ----------------- DURUM ----------------- */
+    let yazilar = [];        // dosya sırasıyla (yazilar.json ile aynı)
+    let duzenlenen = null;   // düzenlenen yazının gerçek index'i
+    const TOKEN_KEY = 'd4_token', AD_KEY = 'd4_ad';
+
+    /* ----------------- GİRİŞ ----------------- */
+    async function girisYap() {
+      const u = document.getElementById('u').value.trim();
+      const p = document.getElementById('p').value;
+      const err = document.getElementById('login-err');
+      const btn = document.getElementById('login-btn');
+      err.style.display = 'none';
+      if (!u || !p) { err.textContent = 'kullanıcı ve parola gerekli.'; err.style.display = 'block'; return; }
+      btn.disabled = true; btn.textContent = 'giriş yapılıyor…';
+      try {
+        const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: u, pass: p }) });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok || !d.ok) { err.textContent = d.error || ('giriş başarısız (' + res.status + ')'); err.style.display = 'block'; return; }
+        localStorage.setItem(TOKEN_KEY, d.token);
+        localStorage.setItem(AD_KEY, d.ad);
+        acPanel();
+      } catch (e) {
+        err.textContent = 'sunucuya ulaşılamadı. (yerelde değil, canlıda çalışır)';
+        err.style.display = 'block';
+      } finally {
+        btn.disabled = false; btn.textContent = 'panele gir →';
+      }
+    }
+
+    function acPanel() {
+      const ad = localStorage.getItem(AD_KEY) || 'editör';
+      document.getElementById('login').style.display = 'none';
+      document.getElementById('app').classList.add('on');
+      document.getElementById('hello').textContent = 'merhaba, ' + ad.split(' ')[0] + ' 👋';
+      document.getElementById('side-name').textContent = ad;
+      document.getElementById('side-ava').textContent = bashHarf(ad);
+      cizDemo();
+      yazilariYukle();
+    }
+
+    function cikis() {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(AD_KEY);
+      document.getElementById('app').classList.remove('on');
+      document.getElementById('login').style.display = 'flex';
+      document.getElementById('p').value = '';
+    }
+
+    const bashHarf = (ad) => ad.split(' ').map(s => s[0]).join('').slice(0, 2).toLocaleUpperCase('tr');
+
+    /* ----------------- VERİ: YÜKLE / KAYDET ----------------- */
+    async function yazilariYukle() {
+      try {
+        const res = await fetch('/content/yazilar.json?t=' + Date.now());
+        const d = await res.json();
+        yazilar = Array.isArray(d.yazilar) ? d.yazilar : [];
+      } catch (e) { yazilar = []; }
+      yazilariCiz();
+    }
+
+    async function sunucuyaKaydet() {
+      const t = localStorage.getItem(TOKEN_KEY);
+      toast('kaydediliyor…');
+      try {
+        const res = await fetch('/api/save', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t }, body: JSON.stringify({ yazilar }) });
+        const d = await res.json().catch(() => ({}));
+        if (res.status === 401) { toast('oturum doldu, tekrar giriş yap'); setTimeout(cikis, 1300); return false; }
+        if (!res.ok || !d.ok) { toast('kaydedilemedi: ' + (d.error || res.status)); return false; }
+        toast('<b>kaydedildi</b> — site 1-2 dk içinde güncellenir');
+        return true;
+      } catch (e) { toast('ağ hatası: kaydedilemedi'); return false; }
+    }
+
+    /* ----------------- RENDER: YAZILAR ----------------- */
+    const katSlug = k => ({ 'Sinema': 'sinema', 'Mimari & Felsefe': 'mimari', 'Karikatür': 'karikatur', 'Müzik': 'muzik', 'Genel': 'genel' }[k] || 'genel');
+
+    function thumbHTML(y) {
+      return y.gorsel
+        ? `<img class="thumb" src="${y.gorsel}" alt="" onerror="this.style.background='#d8d4cc';this.removeAttribute('src')" />`
+        : `<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--muted)">d4</div>`;
+    }
+
+    // dosya sırası ters çevrilir (en yeni üstte), gerçek index korunur
+    function siraliYazilar() {
+      return yazilar.map((y, i) => ({ y, i })).reverse();
+    }
+
+    function yazilariCiz() {
+      const filtre = document.getElementById('kat-filtre').value;
+      let liste = siraliYazilar();
+      if (filtre) liste = liste.filter(x => x.y.kategori === filtre);
+
+      const tb = document.getElementById('yazilar-tablo');
+      if (!liste.length) {
+        tb.innerHTML = '<tr><td colspan="5" class="empty">' + (filtre ? 'bu kategoride yazı yok.' : 'henüz yazı yok — “+ yeni yazı” ile ekle.') + '</td></tr>';
+      } else {
+        tb.innerHTML = liste.map(({ y, i }) => `<tr>
+          <td><div style="display:flex;gap:12px;align-items:center;">${thumbHTML(y)}
+            <div><div class="row-title">${y.baslik || 'başlıksız'}</div><div class="row-sub">${y.tarih || ''}</div></div></div></td>
+          <td><span class="chip ${katSlug(y.kategori)}">${y.kategori || 'Genel'}</span></td>
+          <td class="row-sub">${y.yazar || ''}</td>
+          <td><span class="pill">yayında</span></td>
+          <td><div class="cell-actions">
+            <button class="btn ghost sm" onclick="yaziDuzenle(${i})">düzenle</button>
+            <button class="btn danger sm" onclick="yaziSil(${i})">sil</button>
+          </div></td></tr>`).join('');
+      }
+
+      const son = siraliYazilar().slice(0, 5);
+      document.getElementById('son-yazilar').innerHTML = son.length ? son.map(({ y, i }) => `<tr>
+        <td><div style="display:flex;gap:12px;align-items:center;">${thumbHTML(y)}
+          <div><div class="row-title" style="font-size:0.86rem;">${y.baslik || 'başlıksız'}</div>
+          <div class="row-sub"><span class="chip ${katSlug(y.kategori)}">${y.kategori || 'Genel'}</span></div></div></div></td>
+        <td style="text-align:right;"><button class="btn ghost sm" onclick="yaziDuzenle(${i})">düzenle</button></td></tr>`).join('')
+        : '<tr><td class="empty">henüz yazı yok.</td></tr>';
+
+      document.getElementById('c-yazilar').textContent = yazilar.length;
+      document.getElementById('t-yazi').textContent = yazilar.length;
+    }
+
+    /* ----------------- DRAWER ----------------- */
+    function drawerAc() { document.getElementById('overlay').classList.add('on'); document.getElementById('drawer').classList.add('on'); }
+    function drawerKapat() { document.getElementById('overlay').classList.remove('on'); document.getElementById('drawer').classList.remove('on'); duzenlenen = null; }
+
+    function yeniYazi() {
+      duzenlenen = null;
+      document.getElementById('drawer-title').textContent = 'yeni yazı';
+      ['f-baslik', 'f-yazar', 'f-gorsel', 'f-ozet', 'f-icerik'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('f-tarih').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('f-kategori').value = 'Genel';
+      drawerAc();
+    }
+
+    function yaziDuzenle(i) {
+      duzenlenen = i; const y = yazilar[i];
+      document.getElementById('drawer-title').textContent = 'yazıyı düzenle';
+      document.getElementById('f-baslik').value = y.baslik || '';
+      document.getElementById('f-yazar').value = y.yazar || '';
+      document.getElementById('f-tarih').value = y.tarih || '';
+      document.getElementById('f-kategori').value = y.kategori || 'Genel';
+      document.getElementById('f-gorsel').value = y.gorsel || '';
+      document.getElementById('f-ozet').value = y.ozet || '';
+      document.getElementById('f-icerik').value = y.icerik || '';
+      drawerAc();
+    }
+
+    async function yaziKaydet() {
+      const v = id => document.getElementById(id).value.trim();
+      if (!v('f-baslik')) { toast('başlık boş olamaz'); return; }
+      const obj = {
+        baslik: v('f-baslik'), yazar: v('f-yazar') || 'daire4', tarih: v('f-tarih'),
+        kategori: v('f-kategori'), gorsel: v('f-gorsel'), ozet: v('f-ozet'), icerik: v('f-icerik'),
+      };
+
+      const snapshot = JSON.parse(JSON.stringify(yazilar)); // başarısız olursa geri al
+      if (duzenlenen === null) yazilar.push(obj);
+      else yazilar[duzenlenen] = { ...yazilar[duzenlenen], ...obj };
+
+      const btn = document.getElementById('kaydet-btn');
+      btn.disabled = true; btn.textContent = 'kaydediliyor…';
+      const ok = await sunucuyaKaydet();
+      btn.disabled = false; btn.textContent = 'kaydet & yayınla';
+
+      if (!ok) { yazilar = snapshot; yazilariCiz(); return; }
+      drawerKapat(); yazilariCiz();
+    }
+
+    async function yaziSil(i) {
+      if (!confirm('"' + (yazilar[i].baslik || 'bu yazı') + '" silinsin mi? bu işlem siteden de kaldırır.')) return;
+      const snapshot = JSON.parse(JSON.stringify(yazilar));
+      yazilar.splice(i, 1);
+      yazilariCiz();
+      const ok = await sunucuyaKaydet();
+      if (!ok) { yazilar = snapshot; yazilariCiz(); }
+    }
+
+    /* ----------------- NAV ----------------- */
+    function git(p) {
+      document.querySelectorAll('.page').forEach(s => s.classList.remove('on'));
+      document.querySelectorAll('.navlink').forEach(b => b.classList.remove('active'));
+      document.getElementById('page-' + p).classList.add('on');
+      document.querySelector('.navlink[data-page="' + p + '"]').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ----------------- TOAST ----------------- */
+    let toastT;
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.innerHTML = msg; t.classList.add('on');
+      clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600);
+    }
+
+    /* ----------------- DEMO BÖLÜMLERİ ----------------- */
+    function cizDemo() {
+      const etkinlikler = [
+        { ad: 'seramik atölyesi', tur: 'atölye', tarih: '12 ara 2026', yer: 'studio rutubet', kayit: '18 / 20' },
+        { ad: 'açık mikrofon: oda sesleri', tur: 'buluşma', tarih: '20 ara 2026', yer: 'daire 4', kayit: '9 / 15' },
+        { ad: 'kısa film gösterimi', tur: 'gösterim', tarih: '08 kas 2026', yer: 'studio rutubet', kayit: 'dolu' },
+      ];
+      const mesajlar = [
+        { ad: 'Selin K.', bas: 'SK', konu: 'açık çağrı — şiir dosyası', on: 'merhaba, ocak sayısı için bir dosya göndermek istiyorum…', zaman: '2 sa', unread: true },
+        { ad: 'Mert Y.', bas: 'MY', konu: 'seramik atölyesi kayıt', on: 'atölyede hâlâ yer var mı acaba? iki kişiyiz.', zaman: '5 sa', unread: true },
+        { ad: 'Studio Rutubet', bas: 'SR', konu: 'gösterim için mekan', on: 'aralık sonu için salonu ayırdık.', zaman: 'dün', unread: true },
+      ];
+      const basvurular = [
+        { ad: 'Selin K.', tur: 'şiir dosyası', durum: 'yeni' },
+        { ad: 'Can T.', tur: 'fotoğraf serisi', durum: 'inceleniyor' },
+        { ad: 'Ece M.', tur: 'deneme yazısı', durum: 'kabul' },
+      ];
+
+      document.getElementById('etkinlik-tablo').innerHTML = etkinlikler.map(e => `<tr>
+        <td class="row-title">${e.ad}</td><td><span class="chip genel">${e.tur}</span></td>
+        <td class="row-sub mono">${e.tarih}</td><td class="row-sub">${e.yer}</td><td class="mono">${e.kayit}</td></tr>`).join('');
+
+      document.getElementById('mesaj-liste').innerHTML = mesajlar.map(m => `<div class="msg-item ${m.unread ? 'unread' : ''}">
+        <div class="msg-ava">${m.bas}</div>
+        <div class="msg-main"><b>${m.ad}</b> — ${m.konu}<p>${m.on}</p></div>
+        <div class="msg-time">${m.zaman}</div></div>`).join('');
+
+      document.getElementById('basvuru-liste').innerHTML = basvurular.map(b => `<div class="msg-item">
+        <div class="msg-ava" style="background:var(--paper);">◆</div>
+        <div class="msg-main"><b>${b.ad}</b><p>${b.tur}</p></div>
+        <div class="msg-time"><span class="chip genel">${b.durum}</span></div></div>`).join('');
+    }
+
+    /* ----------------- BAŞLAT ----------------- */
+    if (localStorage.getItem(TOKEN_KEY)) acPanel();
+  </script>
+</body>
+</html>
