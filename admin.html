@@ -179,6 +179,10 @@
     .form-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .field-note { font-size: 0.7rem; color: var(--muted); margin: -10px 0 16px; }
 
+    .upload-box { border: 2px dashed var(--line); background: #fff; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 10px; }
+    .upload-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .upload-box span { font-size: 0.78rem; color: var(--muted); }
+
     .toast {
       position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
       background: var(--ink-soft); color: var(--bg); border: 2px solid var(--line); box-shadow: var(--shadow);
@@ -333,8 +337,17 @@
       <label>kategori</label>
       <select id="f-kategori"><option>Sinema</option><option>Mimari & Felsefe</option><option>Karikatür</option><option>Müzik</option><option>Genel</option></select>
       <label>kapak görseli</label>
-      <input id="f-gorsel" type="text" placeholder="images/uploads/…" />
-      <p class="field-note">site bu alanı kapak olarak kullanır (opsiyonel).</p>
+      <div class="upload-box" id="upload-box">
+        <img id="upload-preview" style="display:none;" />
+        <span id="upload-placeholder">henüz görsel seçilmedi</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
+        <input id="f-gorsel-file" type="file" accept="image/*" style="display:none;" onchange="gorselSec(this)" />
+        <button type="button" class="btn ghost sm" onclick="document.getElementById('f-gorsel-file').click()">görsel seç</button>
+        <button type="button" class="btn ghost sm" id="gorsel-kaldir-btn" style="display:none;" onclick="gorselKaldir()">kaldır</button>
+        <span id="upload-status" class="field-note" style="margin:0;"></span>
+      </div>
+      <input id="f-gorsel" type="hidden" />
       <label>kısa özet</label>
       <textarea id="f-ozet" style="min-height:70px;" placeholder="iki cümlelik tanıtım"></textarea>
       <label>yazı içeriği</label>
@@ -479,6 +492,8 @@
       ['f-baslik', 'f-yazar', 'f-gorsel', 'f-ozet', 'f-icerik'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('f-tarih').value = new Date().toISOString().slice(0, 10);
       document.getElementById('f-kategori').value = 'Genel';
+      gorselOnizleGoster('');
+      document.getElementById('upload-status').textContent = '';
       drawerAc();
     }
 
@@ -492,7 +507,73 @@
       document.getElementById('f-gorsel').value = y.gorsel || '';
       document.getElementById('f-ozet').value = y.ozet || '';
       document.getElementById('f-icerik').value = y.icerik || '';
+      gorselOnizleGoster(y.gorsel || '');
+      document.getElementById('upload-status').textContent = '';
       drawerAc();
+    }
+
+    /* ----------------- GÖRSEL YÜKLEME ----------------- */
+    function gorselOnizleGoster(src) {
+      const img = document.getElementById('upload-preview');
+      const ph = document.getElementById('upload-placeholder');
+      const x = document.getElementById('gorsel-kaldir-btn');
+      if (src) {
+        img.src = src; img.style.display = 'block'; ph.style.display = 'none'; x.style.display = 'inline-block';
+      } else {
+        img.removeAttribute('src'); img.style.display = 'none'; ph.style.display = 'block'; x.style.display = 'none';
+      }
+    }
+
+    function gorselKaldir() {
+      document.getElementById('f-gorsel').value = '';
+      gorselOnizleGoster('');
+      document.getElementById('upload-status').textContent = '';
+    }
+
+    async function gorselSec(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { toast('lütfen bir görsel dosyası seç'); input.value = ''; return; }
+      const MAX = 3 * 1024 * 1024;
+      if (file.size > MAX) { toast('görsel çok büyük (en fazla 3MB)'); input.value = ''; return; }
+
+      const status = document.getElementById('upload-status');
+      status.textContent = 'yükleniyor…';
+
+      let dataUrl;
+      try {
+        dataUrl = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.onerror = rej;
+          r.readAsDataURL(file);
+        });
+      } catch (e) { status.textContent = ''; toast('görsel okunamadı'); input.value = ''; return; }
+
+      const base64 = dataUrl.split(',')[1];
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+      const safeName = file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-+|-+$)/g, '').slice(0, 40) || 'gorsel';
+      const filename = Date.now() + '-' + safeName + '.' + ext;
+
+      const t = localStorage.getItem(TOKEN_KEY);
+      try {
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+          body: JSON.stringify({ filename, dataBase64: base64 }),
+        });
+        const d = await res.json().catch(() => ({}));
+        if (res.status === 401) { toast('oturum doldu, tekrar giriş yap'); setTimeout(cikis, 1300); return; }
+        if (!res.ok || !d.ok) { status.textContent = ''; toast('yüklenemedi: ' + (d.error || res.status)); return; }
+        document.getElementById('f-gorsel').value = d.path;
+        gorselOnizleGoster(dataUrl);
+        status.textContent = 'yüklendi ✓';
+      } catch (e) {
+        status.textContent = '';
+        toast('ağ hatası: görsel yüklenemedi');
+      } finally {
+        input.value = '';
+      }
     }
 
     async function yaziKaydet() {
