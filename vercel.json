@@ -1,4 +1,6 @@
 {
+  "buildCommand": "node scripts/build-posts.js",
+  "outputDirectory": ".",
   "rewrites": [
     { "source": "/.netlify/functions/login", "destination": "/api/login" },
     { "source": "/.netlify/functions/save", "destination": "/api/save" },
