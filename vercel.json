@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/.netlify/functions/login", "destination": "/api/login" },
+    { "source": "/.netlify/functions/save", "destination": "/api/save" },
+    { "source": "/.netlify/functions/upload", "destination": "/api/upload" }
+  ]
+}
