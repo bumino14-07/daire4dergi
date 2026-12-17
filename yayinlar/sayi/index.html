@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sayıyı Oku — daire4</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body id="bas">
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><symbol id="ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.5" cy="6.7" r=".5"/></symbol><symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></symbol></svg>
+
+<header class="wrap">
+  <a class="logo" href="/"><img src="/logo.svg" alt="Daire4 ana sayfa"></a>
+  <nav id="links">
+    <a aria-current="page" href="/yayinlar/">Yayınlar</a>
+    <a href="/etkinlikler/">Etkinlikler</a>
+    <a href="/hakkimizda/">Hakkımızda</a>
+    <a href="/iletisim/">İletişim</a>
+  </nav>
+  <div class="social">
+    <a href="https://instagram.com/daire4collective" aria-label="Instagram"><svg><use href="#ig"/></svg></a>
+    <a href="mailto:daire4collective@gmail.com" aria-label="E-posta"><svg><use href="#mail"/></svg></a>
+    <button id="menu" aria-controls="links" aria-expanded="false" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M1 8h22M1 16h22"/></svg></button>
+  </div>
+</header>
+
+<main class="wrap flip-wrap">
+  <div class="flip-top">
+    <a class="line" href="/yayinlar/">Tüm yazılar</a>
+    <div class="flip-meta">
+      <small id="flip-eyebrow">SAYI —</small>
+      <h1 id="flip-title">Yükleniyor…</h1>
+    </div>
+    <a class="line" id="flip-download" href="#" target="_blank" rel="noopener" style="display:none">PDF olarak aç</a>
+  </div>
+
+  <div id="flip-empty" class="flip-empty" style="display:none">
+    <p>Bu sayı için henüz bir PDF dergi yüklenmedi.</p>
+    <a class="cta" href="/yayinlar/">Yazıları oku</a>
+  </div>
+
+  <section id="flip-reader" class="flip-reader" style="display:none" aria-label="Dergi okuyucu">
+    <div class="paper flip-paper" id="flip-stage" tabindex="0" aria-label="Sayfa çevirmek için sürükle veya ok tuşlarını kullan">
+      <div class="flip-loading" id="flip-loading">Dergi hazırlanıyor…</div>
+      <div class="flip-deck" id="flip-deck">
+        <div class="flip-under" id="flip-under" aria-hidden="true"></div>
+        <div class="flip-sheet" id="flip-sheet">
+          <div class="flip-face flip-front" id="flip-front"></div>
+          <div class="flip-face flip-back" id="flip-back"></div>
+        </div>
+      </div>
+      <span class="hint">Sürükle, ok tuşlarını kullan veya butonlarla çevir</span>
+    </div>
+
+    <div class="flip-controls">
+      <button type="button" class="flip-btn" id="btn-prev" aria-label="Önceki sayfa">← Önceki</button>
+      <span class="flip-counter" id="flip-counter">1 / 1</span>
+      <button type="button" class="flip-btn" id="btn-next" aria-label="Sonraki sayfa">Sonraki →</button>
+    </div>
+  </section>
+</main>
+
+<footer id="iletisim">
+  <div class="wrap">
+    <h2><a href="/iletisim/">İletişim</a></h2>
+    <a class="contact" href="https://instagram.com/daire4collective"><svg aria-hidden="true"><use href="#ig"/></svg>@daire4collective</a>
+    <a class="contact" href="mailto:daire4collective@gmail.com">daire4collective@gmail.com</a>
+    <a class="logo" href="#bas" aria-label="Başa dön"><img src="/logo-light.svg" alt=""></a>
+  </div>
+</footer>
+
+<script src="/site.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(() => {
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  const stage = document.getElementById('flip-stage');
+  const deck = document.getElementById('flip-deck');
+  const sheet = document.getElementById('flip-sheet');
+  const frontEl = document.getElementById('flip-front');
+  const backEl = document.getElementById('flip-back');
+  const underEl = document.getElementById('flip-under');
+  const loadingEl = document.getElementById('flip-loading');
+  const counterEl = document.getElementById('flip-counter');
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  const readerEl = document.getElementById('flip-reader');
+  const emptyEl = document.getElementById('flip-empty');
+  const downloadEl = document.getElementById('flip-download');
+  const eyebrowEl = document.getElementById('flip-eyebrow');
+  const titleEl = document.getElementById('flip-title');
+
+  let pdfDoc = null;
+  let total = 0;
+  let current = 1;
+  let turning = false;
+  const cache = new Map();
+
+  async function renderPageToDataUrl(num) {
+    if (num < 1 || num > total) return null;
+    if (cache.has(num)) return cache.get(num);
+    const page = await pdfDoc.getPage(num);
+    const baseVp = page.getViewport({ scale: 1 });
+    const targetWidth = Math.min(window.innerWidth * 0.92, 760) * Math.min(window.devicePixelRatio || 1, 2);
+    const scale = targetWidth / baseVp.width;
+    const viewport = page.getViewport({ scale });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(viewport.width);
+    canvas.height = Math.round(viewport.height);
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+    const result = { url: canvas.toDataURL('image/jpeg', 0.9), ratio: baseVp.width / baseVp.height };
+    cache.set(num, result);
+    return result;
+  }
+
+  function setFace(el, pageObj) {
+    el.innerHTML = pageObj ? `<img src="${pageObj.url}" alt="" draggable="false">` : '';
+  }
+
+  function updateControls() {
+    counterEl.textContent = `${current} / ${total}`;
+    prevBtn.disabled = current <= 1 || turning;
+    nextBtn.disabled = current >= total || turning;
+  }
+
+  function preloadAround(n) {
+    if (n + 1 <= total) renderPageToDataUrl(n + 1).catch(() => {});
+    if (n - 1 >= 1) renderPageToDataUrl(n - 1).catch(() => {});
+  }
+
+  async function showPage(n) {
+    const p = await renderPageToDataUrl(n);
+    if (!p) return;
+    deck.style.setProperty('--page-ratio', String(p.ratio));
+    setFace(frontEl, p);
+    setFace(backEl, null);
+    setFace(underEl, null);
+    sheet.className = 'flip-sheet';
+    sheet.style.transform = '';
+    loadingEl.style.display = 'none';
+    updateControls();
+    preloadAround(n);
+  }
+
+  async function turn(dir) {
+    const target = current + dir;
+    if (turning || target < 1 || target > total) return;
+    turning = true;
+    updateControls();
+
+    const nextObj = await renderPageToDataUrl(target);
+    if (!nextObj) { turning = false; updateControls(); return; }
+
+    setFace(underEl, nextObj);
+    sheet.classList.remove('dragging', 'from-left', 'from-right', 'animating');
+    sheet.classList.add(dir > 0 ? 'from-left' : 'from-right');
+    sheet.style.transform = 'rotateY(0deg)';
+    void sheet.offsetWidth;
+
+    sheet.classList.add('animating');
+    sheet.style.transform = dir > 0 ? 'rotateY(-115deg)' : 'rotateY(115deg)';
+
+    await new Promise((r) => setTimeout(r, 420));
+
+    current = target;
+    deck.style.setProperty('--page-ratio', String(nextObj.ratio));
+    setFace(frontEl, nextObj);
+    sheet.classList.remove('animating', 'from-left', 'from-right');
+    sheet.style.transform = '';
+    setFace(underEl, null);
+    turning = false;
+    updateControls();
+    preloadAround(current);
+  }
+
+  // Sürükle / dokunmatik çevirme (anasayfadaki stage hissiyle)
+  let startX = null;
+  let dragDir = 0;
+  let dragDelta = 0;
+
+  stage.addEventListener('pointerdown', (e) => {
+    if (turning || !e.isPrimary || e.button !== 0) return;
+    startX = e.clientX;
+    dragDir = 0;
+    dragDelta = 0;
+    stage.setPointerCapture(e.pointerId);
+  });
+
+  stage.addEventListener('pointermove', async (e) => {
+    if (startX === null || turning || !e.isPrimary) return;
+    dragDelta = e.clientX - startX;
+    if (Math.abs(dragDelta) < 8) return;
+
+    const wantDir = dragDelta < 0 ? 1 : -1;
+    const target = current + wantDir;
+    if (target < 1 || target > total) return;
+
+    if (dragDir !== wantDir) {
+      dragDir = wantDir;
+      sheet.classList.remove('from-left', 'from-right', 'animating');
+      sheet.classList.add('dragging', dragDir > 0 ? 'from-left' : 'from-right');
+      const nextObj = await renderPageToDataUrl(target);
+      if (nextObj) setFace(underEl, nextObj);
+    }
+
+    const width = Math.max(deck.clientWidth, 240);
+    const ratio = Math.min(Math.abs(dragDelta) / width, 1);
+    const deg = dragDir > 0 ? -ratio * 110 : ratio * 110;
+    sheet.style.transform = `rotateY(${deg.toFixed(1)}deg)`;
+  });
+
+  async function finishDrag() {
+    if (startX === null) return;
+    const dx = dragDelta;
+    const dir = dragDir;
+    startX = null;
+    dragDir = 0;
+    dragDelta = 0;
+
+    if (!dir) return;
+    const threshold = Math.max(deck.clientWidth * 0.16, 42);
+    if (Math.abs(dx) >= threshold && current + dir >= 1 && current + dir <= total) {
+      turning = true;
+      updateControls();
+      sheet.classList.remove('dragging');
+      sheet.classList.add('animating');
+      sheet.style.transform = dir > 0 ? 'rotateY(-115deg)' : 'rotateY(115deg)';
+      await new Promise((r) => setTimeout(r, 340));
+      current += dir;
+      const curObj = await renderPageToDataUrl(current);
+      if (curObj) {
+        deck.style.setProperty('--page-ratio', String(curObj.ratio));
+        setFace(frontEl, curObj);
+      }
+      sheet.classList.remove('animating', 'from-left', 'from-right');
+      sheet.style.transform = '';
+      setFace(underEl, null);
+      turning = false;
+      updateControls();
+      preloadAround(current);
+    } else {
+      sheet.classList.remove('dragging');
+      sheet.classList.add('animating');
+      sheet.style.transform = 'rotateY(0deg)';
+      setTimeout(() => {
+        sheet.classList.remove('animating', 'from-left', 'from-right');
+        sheet.style.transform = '';
+        setFace(underEl, null);
+      }, 280);
+    }
+  }
+
+  stage.addEventListener('pointerup', finishDrag);
+  stage.addEventListener('pointercancel', finishDrag);
+
+  prevBtn.addEventListener('click', () => turn(-1));
+  nextBtn.addEventListener('click', () => turn(1));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); turn(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); turn(-1); }
+  });
+
+  async function init() {
+    let sayi = {};
+    try {
+      const r = await fetch('/content/sayi.json?t=' + Date.now());
+      if (r.ok) sayi = await r.json();
+    } catch {}
+
+    const no = String(sayi.sayiNo || '03').trim();
+    const ay = String(sayi.ay || 'Aralık 2026').trim();
+    const baslik = String(sayi.baslik || `${ay} sayısı`).trim();
+    eyebrowEl.textContent = `SAYI ${no}  /  ${ay.toLocaleUpperCase('tr-TR')}`;
+    titleEl.textContent = baslik;
+    document.title = `${baslik} — daire4`;
+
+    const rawPdf = String(sayi.pdf || '').trim();
+    if (!rawPdf) {
+      emptyEl.style.display = 'block';
+      return;
+    }
+
+    const pdfUrl = /^https?:\/\//i.test(rawPdf) ? rawPdf : '/' + rawPdf.replace(/^\/+/, '');
+    downloadEl.href = pdfUrl;
+    downloadEl.style.display = 'inline-block';
+    readerEl.style.display = 'block';
+
+    try {
+      pdfDoc = await pdfjsLib.getDocument(pdfUrl).promise;
+      total = pdfDoc.numPages;
+      current = 1;
+      await showPage(1);
+    } catch (err) {
+      loadingEl.textContent = 'PDF yüklenemedi. Yukarıdaki bağlantıdan doğrudan açmayı deneyebilirsin.';
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
