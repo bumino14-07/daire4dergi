@@ -138,3 +138,11 @@ addEventListener('pageshow',schedule)
 motion.addEventListener('change',()=>motion.matches?schedule():unwind(0))
 document.fonts.ready.then(schedule)
 paint()
+
+window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}
+if(!document.querySelector('script[src="/_vercel/insights/script.js"]')){
+ const va=document.createElement('script')
+ va.defer=true
+ va.src='/_vercel/insights/script.js'
+ document.head.appendChild(va)
+}
