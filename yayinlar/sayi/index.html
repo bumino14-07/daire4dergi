@@ -6,6 +6,203 @@
   <title>Sayıyı Oku — daire4</title>
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
+  <style>
+    .flip-wrap {
+      padding: clamp(24px, 3.6vw, 48px) 0 68px;
+      min-height: 74vh;
+    }
+    .flip-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 18px;
+    }
+    .flip-meta h1 {
+      font-size: clamp(1.9rem, 3.8vw, 3.4rem);
+      letter-spacing: -.055em;
+      line-height: 1.06;
+      color: var(--plum);
+      width: auto;
+      margin: .22em 0 0;
+    }
+    .flip-empty {
+      background: #efece6;
+      border: 1.5px solid rgba(36, 35, 33, .16);
+      border-radius: 16px;
+      padding: clamp(36px, 6vw, 64px);
+      text-align: center;
+    }
+    .flip-empty p { margin: 0 auto 20px; }
+
+    /* Sahne: #efece6 arka plan, yatay taşma yok */
+    .paper.flip-paper {
+      background: #efece6;
+      padding: clamp(14px, 3vw, 34px) clamp(10px, 2.5vw, 28px) 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      outline: none;
+      overflow: hidden;
+    }
+    .paper.flip-paper.is-dragging { cursor: grabbing; }
+    .flip-loading {
+      padding: 110px 20px;
+      color: #55534e;
+      font-size: .98rem;
+    }
+
+    /* Dergi sayfası destesi */
+    .flip-deck {
+      position: relative;
+      width: min(100%, 540px);
+      aspect-ratio: var(--page-ratio, .71);
+      perspective: 1800px;
+      margin: 0 auto 14px;
+    }
+    .flip-under,
+    .flip-sheet {
+      position: absolute;
+      inset: 0;
+      border-radius: 3px;
+    }
+    .flip-under {
+      background: #fff;
+      overflow: hidden;
+      border: 1px solid rgba(36, 35, 33, .08);
+      box-shadow: 0 18px 42px rgba(36, 35, 33, .14), 0 2px 8px rgba(36, 35, 33, .08);
+      visibility: hidden;
+    }
+    .flip-sheet {
+      transform-style: preserve-3d;
+      transform-origin: 0% 50%; /* Sırt her zaman sol kenarda */
+      will-change: transform, opacity;
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: #fff;
+      overflow: hidden;
+      border-radius: 3px;
+      border: 1px solid rgba(36, 35, 33, .08);
+      box-shadow: 0 18px 42px rgba(36, 35, 33, .14), 0 2px 8px rgba(36, 35, 33, .08);
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(90deg, #e7e2d8 0%, #f5f2eb 16%, #efece6 100%);
+    }
+    .flip-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+    /* Gerçekçi kağıt ve sırt gölgesi */
+    .flip-spine-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(36, 35, 33, .11) 0%, rgba(36, 35, 33, .03) 4%, transparent 10%);
+    }
+    .flip-shade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(24, 18, 30, .28) 0%, rgba(24, 18, 30, .55) 100%);
+      opacity: 0;
+    }
+    .flip-under-shade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(24, 18, 30, .42) 0%, rgba(24, 18, 30, .06) 55%, transparent 100%);
+      opacity: 0;
+    }
+
+    .paper.flip-paper .hint {
+      padding: 6px 0 4px;
+      font-size: .84rem;
+      color: #6b6861;
+    }
+
+    /* Yuvarlak (pill) minimalist butonlar */
+    .flip-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .flip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(36, 35, 33, .22);
+      background: #f7f4ee;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: .92rem;
+      letter-spacing: -.015em;
+      box-shadow: 0 2px 8px rgba(36, 35, 33, .06);
+      transition: background .2s ease, color .2s ease, border-color .2s ease, transform .18s ease, box-shadow .2s ease;
+    }
+    .flip-btn svg {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .flip-btn:hover:not(:disabled) {
+      background: var(--plum);
+      border-color: var(--plum);
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(75, 39, 109, .2);
+    }
+    .flip-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .flip-btn:disabled {
+      opacity: .32;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .flip-counter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(36, 35, 33, .06);
+      color: var(--plum);
+      font-weight: 700;
+      font-size: .9rem;
+      letter-spacing: .01em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 760px) {
+      .flip-top { align-items: flex-start; flex-direction: column; gap: 10px; }
+      .flip-controls { gap: 10px; }
+      .flip-btn { padding: 9px 15px; font-size: .88rem; }
+      .flip-counter { min-width: 68px; padding: 7px 12px; font-size: .85rem; }
+    }
+  </style>
 </head>
 <body id="bas">
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><symbol id="ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.5" cy="6.7" r=".5"/></symbol><symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></symbol></svg>
@@ -43,20 +240,34 @@
   <section id="flip-reader" class="flip-reader" style="display:none" aria-label="Dergi okuyucu">
     <div class="paper flip-paper" id="flip-stage" tabindex="0" aria-label="Sayfa çevirmek için sürükle veya ok tuşlarını kullan">
       <div class="flip-loading" id="flip-loading">Dergi hazırlanıyor…</div>
-      <div class="flip-deck" id="flip-deck">
-        <div class="flip-under" id="flip-under" aria-hidden="true"></div>
+      <div class="flip-deck" id="flip-deck" style="display:none">
+        <div class="flip-under" id="flip-under" aria-hidden="true">
+          <canvas class="flip-canvas" id="under-canvas"></canvas>
+          <div class="flip-spine-glow"></div>
+          <div class="flip-under-shade" id="under-shade"></div>
+        </div>
         <div class="flip-sheet" id="flip-sheet">
-          <div class="flip-face flip-front" id="flip-front"></div>
-          <div class="flip-face flip-back" id="flip-back"></div>
+          <div class="flip-face flip-front">
+            <canvas class="flip-canvas" id="front-canvas"></canvas>
+            <div class="flip-spine-glow"></div>
+            <div class="flip-shade" id="front-shade"></div>
+          </div>
+          <div class="flip-face flip-back"></div>
         </div>
       </div>
       <span class="hint">Sürükle, ok tuşlarını kullan veya butonlarla çevir</span>
     </div>
 
     <div class="flip-controls">
-      <button type="button" class="flip-btn" id="btn-prev" aria-label="Önceki sayfa">← Önceki</button>
+      <button type="button" class="flip-btn" id="btn-prev" aria-label="Önceki sayfa">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        <span>Önceki</span>
+      </button>
       <span class="flip-counter" id="flip-counter">1 / 1</span>
-      <button type="button" class="flip-btn" id="btn-next" aria-label="Sonraki sayfa">Sonraki →</button>
+      <button type="button" class="flip-btn" id="btn-next" aria-label="Sonraki sayfa">
+        <span>Sonraki</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
     </div>
   </section>
 </main>
@@ -82,9 +293,11 @@
   const stage = document.getElementById('flip-stage');
   const deck = document.getElementById('flip-deck');
   const sheet = document.getElementById('flip-sheet');
-  const frontEl = document.getElementById('flip-front');
-  const backEl = document.getElementById('flip-back');
   const underEl = document.getElementById('flip-under');
+  const frontCanvas = document.getElementById('front-canvas');
+  const underCanvas = document.getElementById('under-canvas');
+  const frontShade = document.getElementById('front-shade');
+  const underShade = document.getElementById('under-shade');
   const loadingEl = document.getElementById('flip-loading');
   const counterEl = document.getElementById('flip-counter');
   const prevBtn = document.getElementById('btn-prev');
@@ -95,164 +308,289 @@
   const eyebrowEl = document.getElementById('flip-eyebrow');
   const titleEl = document.getElementById('flip-title');
 
+  const MAX_ANGLE = 175;
+  const pageCache = new Map();
+  const pendingMap = new Map();
+
   let pdfDoc = null;
   let total = 0;
   let current = 1;
-  let turning = false;
-  const cache = new Map();
+  let animating = false;
+  let rafId = null;
 
-  async function renderPageToDataUrl(num) {
-    if (num < 1 || num > total) return null;
-    if (cache.has(num)) return cache.get(num);
-    const page = await pdfDoc.getPage(num);
-    const baseVp = page.getViewport({ scale: 1 });
-    const targetWidth = Math.min(window.innerWidth * 0.92, 760) * Math.min(window.devicePixelRatio || 1, 2);
-    const scale = targetWidth / baseVp.width;
-    const viewport = page.getViewport({ scale });
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(viewport.width);
-    canvas.height = Math.round(viewport.height);
-    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-    const result = { url: canvas.toDataURL('image/jpeg', 0.9), ratio: baseVp.width / baseVp.height };
-    cache.set(num, result);
-    return result;
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+  function getPage(num) {
+    if (num < 1 || num > total) return Promise.resolve(null);
+    if (pageCache.has(num)) return Promise.resolve(pageCache.get(num));
+    if (pendingMap.has(num)) return pendingMap.get(num);
+
+    const job = (async () => {
+      const page = await pdfDoc.getPage(num);
+      const baseVp = page.getViewport({ scale: 1 });
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.min(window.innerWidth * 0.92, 620) * dpr;
+      const scale = targetW / baseVp.width;
+      const viewport = page.getViewport({ scale });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(viewport.width);
+      canvas.height = Math.round(viewport.height);
+      const ctx = canvas.getContext('2d', { alpha: false });
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      const entry = { canvas, ratio: baseVp.width / baseVp.height };
+      pageCache.set(num, entry);
+      pendingMap.delete(num);
+      return entry;
+    })();
+
+    pendingMap.set(num, job);
+    return job;
   }
 
-  function setFace(el, pageObj) {
-    el.innerHTML = pageObj ? `<img src="${pageObj.url}" alt="" draggable="false">` : '';
+  function paintCanvas(target, entry) {
+    if (!entry) return;
+    const src = entry.canvas;
+    if (target.width !== src.width || target.height !== src.height) {
+      target.width = src.width;
+      target.height = src.height;
+    }
+    const ctx = target.getContext('2d', { alpha: false });
+    ctx.drawImage(src, 0, 0);
+  }
+
+  function applyPose(angle) {
+    const a = clamp(angle, -MAX_ANGLE, 0);
+    const abs = Math.abs(a);
+    sheet.style.transform = `rotateY(${a.toFixed(2)}deg)`;
+
+    // Sayfa 110 dereceden sonra sola doğru yumuşakça kaybolur (ekran kenarına çarpmaz)
+    const opacity = abs <= 108 ? 1 : clamp(1 - (abs - 108) / 62, 0, 1);
+    sheet.style.opacity = opacity.toFixed(3);
+
+    // Gerçekçi ışık ve alt sayfa gölgesi
+    const frontDim = Math.sin((Math.min(abs, 90) * Math.PI) / 180) * 0.22;
+    const underDim = abs < 110 ? (1 - abs / 110) * 0.34 : 0;
+    frontShade.style.opacity = frontDim.toFixed(3);
+    underShade.style.opacity = underDim.toFixed(3);
   }
 
   function updateControls() {
     counterEl.textContent = `${current} / ${total}`;
-    prevBtn.disabled = current <= 1 || turning;
-    nextBtn.disabled = current >= total || turning;
+    prevBtn.disabled = current <= 1 || animating;
+    nextBtn.disabled = current >= total || animating;
   }
 
   function preloadAround(n) {
-    if (n + 1 <= total) renderPageToDataUrl(n + 1).catch(() => {});
-    if (n - 1 >= 1) renderPageToDataUrl(n - 1).catch(() => {});
+    [n + 1, n - 1, n + 2, n - 2].forEach((idx) => {
+      if (idx >= 1 && idx <= total) getPage(idx).catch(() => {});
+    });
   }
 
-  async function showPage(n) {
-    const p = await renderPageToDataUrl(n);
+  function animateAngle(from, to, duration, easingFn) {
+    return new Promise((resolve) => {
+      if (rafId) cancelAnimationFrame(rafId);
+      const start = performance.now();
+      const step = (now) => {
+        const t = clamp((now - start) / duration, 0, 1);
+        const val = from + (to - from) * easingFn(t);
+        applyPose(val);
+        if (t < 1) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          rafId = null;
+          resolve();
+        }
+      };
+      rafId = requestAnimationFrame(step);
+    });
+  }
+
+  async function showInitial(n) {
+    const p = await getPage(n);
     if (!p) return;
     deck.style.setProperty('--page-ratio', String(p.ratio));
-    setFace(frontEl, p);
-    setFace(backEl, null);
-    setFace(underEl, null);
-    sheet.className = 'flip-sheet';
-    sheet.style.transform = '';
+    paintCanvas(frontCanvas, p);
+    applyPose(0);
+    underEl.style.visibility = 'hidden';
     loadingEl.style.display = 'none';
+    deck.style.display = 'block';
     updateControls();
     preloadAround(n);
   }
 
   async function turn(dir) {
     const target = current + dir;
-    if (turning || target < 1 || target > total) return;
-    turning = true;
+    if (animating || target < 1 || target > total) return;
+    animating = true;
     updateControls();
 
-    const nextObj = await renderPageToDataUrl(target);
-    if (!nextObj) { turning = false; updateControls(); return; }
+    const [curEntry, targetEntry] = await Promise.all([getPage(current), getPage(target)]);
+    if (!curEntry || !targetEntry) {
+      animating = false;
+      updateControls();
+      return;
+    }
 
-    setFace(underEl, nextObj);
-    sheet.classList.remove('dragging', 'from-left', 'from-right', 'animating');
-    sheet.classList.add(dir > 0 ? 'from-left' : 'from-right');
-    sheet.style.transform = 'rotateY(0deg)';
-    void sheet.offsetWidth;
+    if (dir > 0) {
+      // İleri: üstteki sayfa sağdan kalkıp sol sırttan sola çevrilir
+      paintCanvas(frontCanvas, curEntry);
+      paintCanvas(underCanvas, targetEntry);
+      underEl.style.visibility = 'visible';
+      applyPose(0);
 
-    sheet.classList.add('animating');
-    sheet.style.transform = dir > 0 ? 'rotateY(-115deg)' : 'rotateY(115deg)';
+      await animateAngle(0, -MAX_ANGLE, 540, easeInOutCubic);
 
-    await new Promise((r) => setTimeout(r, 420));
+      current = target;
+      deck.style.setProperty('--page-ratio', String(targetEntry.ratio));
+      paintCanvas(frontCanvas, targetEntry);
+      applyPose(0);
+      underEl.style.visibility = 'hidden';
+    } else {
+      // Geri: önceki sayfa sol sırttan sağa doğru kapanır (gerçek soldan sağa kitap gibi)
+      paintCanvas(underCanvas, curEntry);
+      paintCanvas(frontCanvas, targetEntry);
+      underEl.style.visibility = 'visible';
+      applyPose(-MAX_ANGLE);
 
-    current = target;
-    deck.style.setProperty('--page-ratio', String(nextObj.ratio));
-    setFace(frontEl, nextObj);
-    sheet.classList.remove('animating', 'from-left', 'from-right');
-    sheet.style.transform = '';
-    setFace(underEl, null);
-    turning = false;
+      await animateAngle(-MAX_ANGLE, 0, 540, easeInOutCubic);
+
+      current = target;
+      deck.style.setProperty('--page-ratio', String(targetEntry.ratio));
+      applyPose(0);
+      underEl.style.visibility = 'hidden';
+    }
+
+    animating = false;
     updateControls();
     preloadAround(current);
   }
 
-  // Sürükle / dokunmatik çevirme (anasayfadaki stage hissiyle)
-  let startX = null;
+  // Sürükle / dokunmatik çevirme (kaldığı açıdan akıcı devam eder)
+  let pointerId = null;
+  let startX = 0;
+  let lastX = 0;
+  let lastT = 0;
+  let velocity = 0;
   let dragDir = 0;
-  let dragDelta = 0;
+  let dragAngle = 0;
+  let dragTargetEntry = null;
+  let dragCurEntry = null;
 
   stage.addEventListener('pointerdown', (e) => {
-    if (turning || !e.isPrimary || e.button !== 0) return;
-    startX = e.clientX;
+    if (animating || !e.isPrimary || e.button !== 0 || !pdfDoc) return;
+    pointerId = e.pointerId;
+    startX = lastX = e.clientX;
+    lastT = performance.now();
+    velocity = 0;
     dragDir = 0;
-    dragDelta = 0;
-    stage.setPointerCapture(e.pointerId);
+    dragAngle = 0;
+    dragTargetEntry = null;
+    dragCurEntry = pageCache.get(current) || null;
+    stage.setPointerCapture(pointerId);
   });
 
-  stage.addEventListener('pointermove', async (e) => {
-    if (startX === null || turning || !e.isPrimary) return;
-    dragDelta = e.clientX - startX;
-    if (Math.abs(dragDelta) < 8) return;
+  stage.addEventListener('pointermove', (e) => {
+    if (pointerId === null || e.pointerId !== pointerId || animating) return;
+    const now = performance.now();
+    const dt = Math.max(now - lastT, 1);
+    velocity = velocity * 0.65 + ((e.clientX - lastX) / dt) * 0.35;
+    lastX = e.clientX;
+    lastT = now;
 
-    const wantDir = dragDelta < 0 ? 1 : -1;
-    const target = current + wantDir;
-    if (target < 1 || target > total) return;
+    const dx = e.clientX - startX;
 
-    if (dragDir !== wantDir) {
-      dragDir = wantDir;
-      sheet.classList.remove('from-left', 'from-right', 'animating');
-      sheet.classList.add('dragging', dragDir > 0 ? 'from-left' : 'from-right');
-      const nextObj = await renderPageToDataUrl(target);
-      if (nextObj) setFace(underEl, nextObj);
-    }
+    if (dragDir === 0) {
+      if (Math.abs(dx) < 8) return;
+      const wantDir = dx < 0 ? 1 : -1;
+      const target = current + wantDir;
+      if (target < 1 || target > total) return;
 
-    const width = Math.max(deck.clientWidth, 240);
-    const ratio = Math.min(Math.abs(dragDelta) / width, 1);
-    const deg = dragDir > 0 ? -ratio * 110 : ratio * 110;
-    sheet.style.transform = `rotateY(${deg.toFixed(1)}deg)`;
-  });
-
-  async function finishDrag() {
-    if (startX === null) return;
-    const dx = dragDelta;
-    const dir = dragDir;
-    startX = null;
-    dragDir = 0;
-    dragDelta = 0;
-
-    if (!dir) return;
-    const threshold = Math.max(deck.clientWidth * 0.16, 42);
-    if (Math.abs(dx) >= threshold && current + dir >= 1 && current + dir <= total) {
-      turning = true;
-      updateControls();
-      sheet.classList.remove('dragging');
-      sheet.classList.add('animating');
-      sheet.style.transform = dir > 0 ? 'rotateY(-115deg)' : 'rotateY(115deg)';
-      await new Promise((r) => setTimeout(r, 340));
-      current += dir;
-      const curObj = await renderPageToDataUrl(current);
-      if (curObj) {
-        deck.style.setProperty('--page-ratio', String(curObj.ratio));
-        setFace(frontEl, curObj);
+      const targetEntry = pageCache.get(target);
+      if (!targetEntry || !dragCurEntry) {
+        getPage(target).catch(() => {});
+        return;
       }
-      sheet.classList.remove('animating', 'from-left', 'from-right');
-      sheet.style.transform = '';
-      setFace(underEl, null);
-      turning = false;
-      updateControls();
-      preloadAround(current);
-    } else {
-      sheet.classList.remove('dragging');
-      sheet.classList.add('animating');
-      sheet.style.transform = 'rotateY(0deg)';
-      setTimeout(() => {
-        sheet.classList.remove('animating', 'from-left', 'from-right');
-        sheet.style.transform = '';
-        setFace(underEl, null);
-      }, 280);
+
+      dragDir = wantDir;
+      dragTargetEntry = targetEntry;
+      stage.classList.add('is-dragging');
+
+      if (dragDir > 0) {
+        paintCanvas(frontCanvas, dragCurEntry);
+        paintCanvas(underCanvas, dragTargetEntry);
+      } else {
+        paintCanvas(underCanvas, dragCurEntry);
+        paintCanvas(frontCanvas, dragTargetEntry);
+      }
+      underEl.style.visibility = 'visible';
     }
+
+    const span = Math.max(deck.clientWidth * 0.85, 220);
+    if (dragDir > 0) {
+      const progress = clamp(-dx / span, 0, 1);
+      dragAngle = -progress * MAX_ANGLE;
+    } else {
+      const progress = clamp(dx / span, 0, 1);
+      dragAngle = -MAX_ANGLE + progress * MAX_ANGLE;
+    }
+    applyPose(dragAngle);
+  });
+
+  async function finishDrag(e) {
+    if (pointerId === null || (e && e.pointerId !== pointerId)) return;
+    const dir = dragDir;
+    const angle = dragAngle;
+    const vx = velocity;
+    const targetEntry = dragTargetEntry;
+    const curEntry = dragCurEntry;
+
+    pointerId = null;
+    dragDir = 0;
+    stage.classList.remove('is-dragging');
+
+    if (!dir || !targetEntry || !curEntry) return;
+
+    animating = true;
+    updateControls();
+
+    if (dir > 0) {
+      const commit = angle < -32 || vx < -0.35;
+      const endAngle = commit ? -MAX_ANGLE : 0;
+      const dur = clamp((Math.abs(endAngle - angle) / MAX_ANGLE) * 460, 180, 460);
+      await animateAngle(angle, endAngle, dur, easeOutCubic);
+
+      if (commit) {
+        current += 1;
+        deck.style.setProperty('--page-ratio', String(targetEntry.ratio));
+        paintCanvas(frontCanvas, targetEntry);
+      }
+      applyPose(0);
+      underEl.style.visibility = 'hidden';
+    } else {
+      const commit = angle > -(MAX_ANGLE - 32) || vx > 0.35;
+      const endAngle = commit ? 0 : -MAX_ANGLE;
+      const dur = clamp((Math.abs(endAngle - angle) / MAX_ANGLE) * 460, 180, 460);
+      await animateAngle(angle, endAngle, dur, easeOutCubic);
+
+      if (commit) {
+        current -= 1;
+        deck.style.setProperty('--page-ratio', String(targetEntry.ratio));
+      } else {
+        paintCanvas(frontCanvas, curEntry);
+      }
+      applyPose(0);
+      underEl.style.visibility = 'hidden';
+    }
+
+    animating = false;
+    updateControls();
+    preloadAround(current);
   }
 
   stage.addEventListener('pointerup', finishDrag);
@@ -295,8 +633,8 @@
       pdfDoc = await pdfjsLib.getDocument(pdfUrl).promise;
       total = pdfDoc.numPages;
       current = 1;
-      await showPage(1);
-    } catch (err) {
+      await showInitial(1);
+    } catch {
       loadingEl.textContent = 'PDF yüklenemedi. Yukarıdaki bağlantıdan doğrudan açmayı deneyebilirsin.';
     }
   }
