@@ -159,3 +159,30 @@ footer h2 a:hover{text-decoration:underline}
 .reach address svg{width:1.15em;height:1.15em;flex:none;stroke:currentColor;stroke-width:1.8;fill:none}
 .reach address a:hover{text-decoration:underline;text-underline-offset:.2em}
 @media(max-width:850px){.reach{min-height:calc(100svh - 265px);padding-bottom:56px}}
+/* Sayı Flipbook Okuyucu */
+.flip-wrap{padding:clamp(28px,4vw,56px) 0 72px;min-height:74vh}
+.flip-top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:28px;border-bottom:2px solid var(--gold);padding-bottom:20px}
+.flip-meta h1{font-size:clamp(2rem,4vw,3.6rem);letter-spacing:-.055em;line-height:1.06;color:var(--plum);width:auto;margin:.25em 0 0}
+.flip-empty{background:#e8def3;padding:clamp(36px,6vw,64px);text-align:center}
+.flip-empty p{margin:0 auto 20px}
+.flip-paper{padding:clamp(22px,4vw,48px) clamp(16px,3vw,40px) 10px;display:flex;flex-direction:column;align-items:center;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none}
+.flip-paper:active{cursor:grabbing}
+.flip-loading{padding:120px 20px;color:#55534e;font-size:1rem}
+.flip-deck{position:relative;width:min(100%,540px);aspect-ratio:var(--page-ratio,.71);perspective:1600px;margin:0 auto 18px}
+.flip-under,.flip-sheet{position:absolute;inset:0;border-radius:2px}
+.flip-under{background:#fff;box-shadow:0 18px 40px #291a1333,0 2px 6px #291a1322;overflow:hidden}
+.flip-sheet{transform-style:preserve-3d;transform-origin:left center;will-change:transform}
+.flip-sheet.from-left{transform-origin:left center}
+.flip-sheet.from-right{transform-origin:right center}
+.flip-sheet.animating{transition:transform .42s cubic-bezier(.22,.74,.24,1)}
+.flip-sheet.dragging{transition:none}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;background:#fff;overflow:hidden;box-shadow:0 18px 40px #291a1333,0 2px 6px #291a1322}
+.flip-face::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#1900391c,transparent 5%,transparent 96%,#19003910)}
+.flip-back{transform:rotateY(180deg);background:#f3efe7}
+.flip-under img,.flip-face img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.flip-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:22px}
+.flip-btn{background:var(--violet);color:#fff;padding:12px 20px;font-weight:650;font-size:.98rem;letter-spacing:-.02em;border-radius:3px}
+.flip-btn:hover:not(:disabled){background:var(--plum);color:#fff}
+.flip-btn:disabled{opacity:.38;cursor:not-allowed}
+.flip-counter{font-weight:700;font-size:1rem;min-width:74px;text-align:center;color:var(--plum)}
+@media(max-width:760px){.flip-top{align-items:flex-start;flex-direction:column;gap:12px}.flip-controls{gap:12px}.flip-btn{padding:10px 14px;font-size:.92rem}}
