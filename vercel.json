@@ -1,9 +1,16 @@
 {
-  "buildCommand": "node scripts/build-posts.js",
   "outputDirectory": ".",
   "rewrites": [
     { "source": "/.netlify/functions/login", "destination": "/api/login" },
     { "source": "/.netlify/functions/save", "destination": "/api/save" },
-    { "source": "/.netlify/functions/upload", "destination": "/api/upload" }
+    { "source": "/.netlify/functions/upload", "destination": "/api/upload" },
+    { "source": "/.netlify/functions/save-etkinlikler", "destination": "/api/save-etkinlikler" },
+    { "source": "/.netlify/functions/upload-pdf", "destination": "/api/upload-pdf" },
+    { "source": "/yayinlar/sayi", "destination": "/yayinlar/sayi/index.html" },
+    { "source": "/yayinlar/sayi/", "destination": "/yayinlar/sayi/index.html" },
+    { "source": "/yayinlar/:slug", "destination": "/yayinlar/yazi.html" },
+    { "source": "/yayinlar/:slug/", "destination": "/yayinlar/yazi.html" },
+    { "source": "/etkinlikler/:slug", "destination": "/etkinlikler/etkinlik.html" },
+    { "source": "/etkinlikler/:slug/", "destination": "/etkinlikler/etkinlik.html" }
   ]
 }
