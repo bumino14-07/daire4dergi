@@ -31,14 +31,14 @@
     }
     .flip-empty {
       background: #efece6;
-      border: 1.5px solid rgba(36, 35, 33, .16);
-      border-radius: 16px;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
       padding: clamp(36px, 6vw, 64px);
       text-align: center;
     }
     .flip-empty p { margin: 0 auto 20px; }
 
-    /* Sahne: #efece6 arka plan, yatay taşma yok */
+    /* Sahne: #efece6 arka plan */
     .paper.flip-paper {
       background: #efece6;
       padding: clamp(14px, 3vw, 34px) clamp(10px, 2.5vw, 28px) 8px;
@@ -82,7 +82,7 @@
     }
     .flip-sheet {
       transform-style: preserve-3d;
-      transform-origin: 0% 50%; /* Sırt her zaman sol kenarda */
+      transform-origin: 0% 50%;
       will-change: transform, opacity;
     }
     .flip-face {
@@ -106,7 +106,6 @@
       display: block;
       pointer-events: none;
     }
-    /* Gerçekçi kağıt ve sırt gölgesi */
     .flip-spine-glow {
       position: absolute;
       inset: 0;
@@ -134,32 +133,31 @@
       color: #6b6861;
     }
 
-    /* Yuvarlak (pill) minimalist butonlar */
+    /* Site diline uyumlu hafif köşeli / hafif yuvarlatılmış butonlar */
     .flip-controls {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 12px;
-      margin-top: 16px;
+      margin-top: 18px;
     }
     .flip-btn {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 10px 20px;
-      border-radius: 999px;
-      border: 1.5px solid rgba(36, 35, 33, .22);
+      padding: 10px 18px;
+      border-radius: 6px;
+      border: 1.5px solid var(--ink);
       background: #f7f4ee;
       color: var(--ink);
-      font-weight: 600;
+      font-weight: 650;
       font-size: .92rem;
-      letter-spacing: -.015em;
-      box-shadow: 0 2px 8px rgba(36, 35, 33, .06);
-      transition: background .2s ease, color .2s ease, border-color .2s ease, transform .18s ease, box-shadow .2s ease;
+      letter-spacing: -.02em;
+      transition: background .18s ease, color .18s ease, border-color .18s ease;
     }
     .flip-btn svg {
-      width: 17px;
-      height: 17px;
+      width: 16px;
+      height: 16px;
       fill: none;
       stroke: currentColor;
       stroke-width: 2;
@@ -167,28 +165,28 @@
       stroke-linejoin: round;
     }
     .flip-btn:hover:not(:disabled) {
+      background: var(--violet);
+      border-color: var(--violet);
+      color: #fff;
+    }
+    .flip-btn:active:not(:disabled) {
       background: var(--plum);
       border-color: var(--plum);
       color: #fff;
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(75, 39, 109, .2);
-    }
-    .flip-btn:active:not(:disabled) {
-      transform: translateY(0);
     }
     .flip-btn:disabled {
-      opacity: .32;
+      opacity: .34;
       cursor: not-allowed;
-      box-shadow: none;
     }
     .flip-counter {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 78px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: rgba(36, 35, 33, .06);
+      min-width: 74px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(36, 35, 33, .22);
+      background: #efece6;
       color: var(--plum);
       font-weight: 700;
       font-size: .9rem;
@@ -199,8 +197,8 @@
     @media (max-width: 760px) {
       .flip-top { align-items: flex-start; flex-direction: column; gap: 10px; }
       .flip-controls { gap: 10px; }
-      .flip-btn { padding: 9px 15px; font-size: .88rem; }
-      .flip-counter { min-width: 68px; padding: 7px 12px; font-size: .85rem; }
+      .flip-btn { padding: 9px 14px; font-size: .88rem; }
+      .flip-counter { min-width: 66px; padding: 9px 12px; font-size: .85rem; }
     }
   </style>
 </head>
@@ -369,11 +367,9 @@
     const abs = Math.abs(a);
     sheet.style.transform = `rotateY(${a.toFixed(2)}deg)`;
 
-    // Sayfa 110 dereceden sonra sola doğru yumuşakça kaybolur (ekran kenarına çarpmaz)
     const opacity = abs <= 108 ? 1 : clamp(1 - (abs - 108) / 62, 0, 1);
     sheet.style.opacity = opacity.toFixed(3);
 
-    // Gerçekçi ışık ve alt sayfa gölgesi
     const frontDim = Math.sin((Math.min(abs, 90) * Math.PI) / 180) * 0.22;
     const underDim = abs < 110 ? (1 - abs / 110) * 0.34 : 0;
     frontShade.style.opacity = frontDim.toFixed(3);
@@ -438,7 +434,6 @@
     }
 
     if (dir > 0) {
-      // İleri: üstteki sayfa sağdan kalkıp sol sırttan sola çevrilir
       paintCanvas(frontCanvas, curEntry);
       paintCanvas(underCanvas, targetEntry);
       underEl.style.visibility = 'visible';
@@ -452,7 +447,6 @@
       applyPose(0);
       underEl.style.visibility = 'hidden';
     } else {
-      // Geri: önceki sayfa sol sırttan sağa doğru kapanır (gerçek soldan sağa kitap gibi)
       paintCanvas(underCanvas, curEntry);
       paintCanvas(frontCanvas, targetEntry);
       underEl.style.visibility = 'visible';
@@ -471,7 +465,6 @@
     preloadAround(current);
   }
 
-  // Sürükle / dokunmatik çevirme (kaldığı açıdan akıcı devam eder)
   let pointerId = null;
   let startX = 0;
   let lastX = 0;
@@ -597,50 +590,4 @@
   stage.addEventListener('pointercancel', finishDrag);
 
   prevBtn.addEventListener('click', () => turn(-1));
-  nextBtn.addEventListener('click', () => turn(1));
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); turn(1); }
-    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); turn(-1); }
-  });
-
-  async function init() {
-    let sayi = {};
-    try {
-      const r = await fetch('/content/sayi.json?t=' + Date.now());
-      if (r.ok) sayi = await r.json();
-    } catch {}
-
-    const no = String(sayi.sayiNo || '03').trim();
-    const ay = String(sayi.ay || 'Aralık 2026').trim();
-    const baslik = String(sayi.baslik || `${ay} sayısı`).trim();
-    eyebrowEl.textContent = `SAYI ${no}  /  ${ay.toLocaleUpperCase('tr-TR')}`;
-    titleEl.textContent = baslik;
-    document.title = `${baslik} — daire4`;
-
-    const rawPdf = String(sayi.pdf || '').trim();
-    if (!rawPdf) {
-      emptyEl.style.display = 'block';
-      return;
-    }
-
-    const pdfUrl = /^https?:\/\//i.test(rawPdf) ? rawPdf : '/' + rawPdf.replace(/^\/+/, '');
-    downloadEl.href = pdfUrl;
-    downloadEl.style.display = 'inline-block';
-    readerEl.style.display = 'block';
-
-    try {
-      pdfDoc = await pdfjsLib.getDocument(pdfUrl).promise;
-      total = pdfDoc.numPages;
-      current = 1;
-      await showInitial(1);
-    } catch {
-      loadingEl.textContent = 'PDF yüklenemedi. Yukarıdaki bağlantıdan doğrudan açmayı deneyebilirsin.';
-    }
-  }
-
-  init();
-})();
-</script>
-</body>
-</html>
+  next
