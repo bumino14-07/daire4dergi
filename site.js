@@ -35,13 +35,14 @@ if(stage){
 }
 
 const motion=matchMedia('(prefers-reduced-motion: no-preference)')
-const collage=$('.sculpt'),photo=$('.photo'),entries=[...document.querySelectorAll('.entry')]
+const collage=$('.sculpt')
+let photos=[...document.querySelectorAll('.photo')]
+let entries=[...document.querySelectorAll('.entry')]
 const clamp=x=>Math.max(0,Math.min(1,x))
 const smooth=x=>x*x*(3-2*x)
 const ink=$('.spiral path')
 const resting=ink?.getAttribute('d')
 const points=resting?.match(/-?\d+(?:\.\d+)?/g).map(Number)
-// The inner turns unwind first. The free end travels across the balconies.
 const openLine=[
  206,150,
  185,145,208,107,245,111,
@@ -90,7 +91,6 @@ function paint(){
  const height=innerHeight
  const hero=collage?.parentElement.getBoundingClientRect()
  const paper=stage?.getBoundingClientRect()
- const frame=photo?.getBoundingClientRect()
  const rows=entries.map(el=>el.getBoundingClientRect().top-Number(el.dataset.offset||0))
  if(hero){
   const p=clamp(scrollY/(hero.height*.72))
@@ -113,10 +113,11 @@ function paint(){
   stage.style.setProperty('--roll',(17*(1-p)-6*tail)+'deg')
   stage.style.setProperty('--shade',.3+.7*p)
  }
- if(frame){
+ photos.forEach(ph=>{
+  const frame=ph.getBoundingClientRect()
   const p=clamp((height-frame.top)/(height+frame.height))
-  photo.style.setProperty('--pan',8-16*p+'%')
- }
+  ph.style.setProperty('--pan',8-16*p+'%')
+ })
  entries.forEach((el,i)=>{
   const y=24*smooth(clamp((rows[i]-height*.73)/(height*.25)))
   el.dataset.offset=y
@@ -126,11 +127,14 @@ function paint(){
 function schedule(){
  if(!pending&&motion.matches){pending=true;requestAnimationFrame(paint)}
 }
-if(collage||photo||entries.length){
- addEventListener('scroll',schedule,{passive:true})
- addEventListener('resize',schedule)
- addEventListener('pageshow',schedule)
- motion.addEventListener('change',()=>motion.matches?schedule():unwind(0))
- document.fonts.ready.then(schedule)
+window.daire4RefreshMotion=()=>{
+ photos=[...document.querySelectorAll('.photo')]
+ entries=[...document.querySelectorAll('.entry')]
  paint()
 }
+addEventListener('scroll',schedule,{passive:true})
+addEventListener('resize',schedule)
+addEventListener('pageshow',schedule)
+motion.addEventListener('change',()=>motion.matches?schedule():unwind(0))
+document.fonts.ready.then(schedule)
+paint()
