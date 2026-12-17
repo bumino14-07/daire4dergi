@@ -590,4 +590,50 @@
   stage.addEventListener('pointercancel', finishDrag);
 
   prevBtn.addEventListener('click', () => turn(-1));
-  next
+  nextBtn.addEventListener('click', () => turn(1));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); turn(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); turn(-1); }
+  });
+
+  async function init() {
+    let sayi = {};
+    try {
+      const r = await fetch('/content/sayi.json?t=' + Date.now());
+      if (r.ok) sayi = await r.json();
+    } catch {}
+
+    const no = String(sayi.sayiNo || '03').trim();
+    const ay = String(sayi.ay || 'Aralık 2026').trim();
+    const baslik = String(sayi.baslik || `${ay} sayısı`).trim();
+    eyebrowEl.textContent = `SAYI ${no}  /  ${ay.toLocaleUpperCase('tr-TR')}`;
+    titleEl.textContent = baslik;
+    document.title = `${baslik} — daire4`;
+
+    const rawPdf = String(sayi.pdf || '').trim();
+    if (!rawPdf) {
+      emptyEl.style.display = 'block';
+      return;
+    }
+
+    const pdfUrl = /^https?:\/\//i.test(rawPdf) ? rawPdf : '/' + rawPdf.replace(/^\/+/, '');
+    downloadEl.href = pdfUrl;
+    downloadEl.style.display = 'inline-block';
+    readerEl.style.display = 'block';
+
+    try {
+      pdfDoc = await pdfjsLib.getDocument(pdfUrl).promise;
+      total = pdfDoc.numPages;
+      current = 1;
+      await showInitial(1);
+    } catch {
+      loadingEl.textContent = 'PDF yüklenemedi. Yukarıdaki bağlantıdan doğrudan açmayı deneyebilirsin.';
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
