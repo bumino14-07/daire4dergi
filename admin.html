@@ -57,7 +57,7 @@
 
     .btn {
       display: inline-block; font-family: inherit; font-size: 0.88rem; font-weight: 500;
-      border: 2px solid var(--line); padding: 9px 18px; cursor: pointer;
+      border: 2px solid var(--line); padding: 9px 18px; cursor: pointer; text-decoration: none;
       background: var(--accent); color: var(--ink); box-shadow: var(--shadow-sm);
       transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
@@ -66,7 +66,7 @@
     .btn[disabled] { opacity: 0.6; pointer-events: none; }
     .btn.full { width: 100%; }
     .btn.purple { background: var(--purple); color: #fff; }
-    .btn.ghost { background: var(--paper); }
+    .btn.ghost { background: var(--paper); color: var(--ink); }
     .btn.danger { background: #E4572E; color: #fff; }
     .btn.sm { padding: 5px 11px; font-size: 0.78rem; box-shadow: 2px 2px 0 var(--ink); }
 
@@ -106,6 +106,7 @@
     .topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 26px; flex-wrap: wrap; }
     .topbar h1 { font-size: 1.9rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; }
     .topbar .crumb { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; display: block; }
+    .topbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
     .page { display: none; }
     .page.on { display: block; animation: pop 0.2s ease; }
@@ -129,6 +130,7 @@
     .panel-head h2 { font-size: 1.05rem; font-weight: 500; letter-spacing: -0.01em; }
     .panel-head .sub { font-size: 0.74rem; color: var(--muted); }
     .panel-body { padding: 6px 0; }
+    .panel-pad { padding: 22px 24px; }
 
     table { width: 100%; border-collapse: collapse; }
     th { text-align: left; font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 10px 18px; border-bottom: 1px solid #d8d4cc; }
@@ -145,6 +147,8 @@
     .chip.karikatur { background: #f3d1c4; }
     .chip.muzik { background: #bfe0d2; }
     .chip.genel { background: #fff; }
+    .chip.yaklasan { background: #bfe0d2; }
+    .chip.gecmis { background: #e6e2db; }
 
     .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; }
     .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2e9e5b; }
@@ -162,22 +166,30 @@
 
     .empty { padding: 30px 18px; text-align: center; color: var(--muted); font-size: 0.88rem; }
 
+    /* ---------- PDF BOX ---------- */
+    .pdf-box {
+      border: 2px dashed var(--line); background: #fff; padding: 18px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .pdf-info b { display: block; font-size: 0.9rem; font-weight: 500; }
+    .pdf-info span { font-size: 0.76rem; color: var(--muted); }
+
     /* ---------- DRAWER ---------- */
     .overlay { display: none; position: fixed; inset: 0; background: rgba(30,30,30,0.45); z-index: 40; }
     .overlay.on { display: block; }
     .drawer {
-      position: fixed; top: 0; right: 0; height: 100vh; width: 440px; max-width: 94vw;
+      position: fixed; top: 0; right: 0; height: 100vh; width: 460px; max-width: 94vw;
       background: var(--paper); border-left: 2px solid var(--line); box-shadow: -6px 0 0 var(--ink);
       z-index: 50; transform: translateX(100%); transition: transform 0.22s ease; overflow-y: auto;
     }
     .drawer.on { transform: translateX(0); }
-    .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 2px solid var(--line); position: sticky; top: 0; background: var(--paper); }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 2px solid var(--line); position: sticky; top: 0; background: var(--paper); z-index: 2; }
     .drawer-head h3 { font-size: 1.1rem; font-weight: 500; }
     .x { font-family: inherit; font-size: 1.1rem; background: none; border: 2px solid var(--line); width: 30px; height: 30px; cursor: pointer; line-height: 1; }
     .drawer-body { padding: 22px 24px 30px; }
     .drawer-foot { display: flex; gap: 10px; padding: 16px 24px; border-top: 2px solid var(--line); position: sticky; bottom: 0; background: var(--paper); }
     .form-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .field-note { font-size: 0.7rem; color: var(--muted); margin: -10px 0 16px; }
+    .field-note { font-size: 0.72rem; color: var(--muted); margin: -10px 0 16px; }
 
     .upload-box { border: 2px dashed var(--line); background: #fff; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 10px; }
     .upload-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -226,14 +238,15 @@
     <aside>
       <div>
         <div class="brand"><span class="d4">d4</span><span class="tag">panel</span></div>
-        <div class="brand-line">sayı 03 · aralık 2026</div>
+        <div class="brand-line" id="brand-line">sayı 03 · aralık 2026</div>
 
         <div class="nav-group">içerik</div>
         <button class="navlink active" data-page="panel" onclick="git('panel')"><span class="dot"></span>genel bakış</button>
         <button class="navlink" data-page="yazilar" onclick="git('yazilar')"><span class="dot"></span>yazılar<span class="nav-count" id="c-yazilar">0</span></button>
+        <button class="navlink" data-page="etkinlikler" onclick="git('etkinlikler')"><span class="dot"></span>etkinlikler<span class="nav-count" id="c-etkinlikler">0</span></button>
+        <button class="navlink" data-page="sayi" onclick="git('sayi')"><span class="dot"></span>sayı ayarları</button>
 
         <div class="nav-group">kolektif (demo)</div>
-        <button class="navlink" data-page="etkinlikler" onclick="git('etkinlikler')"><span class="dot"></span>etkinlikler<span class="nav-demo">demo</span></button>
         <button class="navlink" data-page="mesajlar" onclick="git('mesajlar')"><span class="dot"></span>mesajlar<span class="nav-demo">demo</span></button>
       </div>
 
@@ -251,13 +264,16 @@
       <section class="page on" id="page-panel">
         <div class="topbar">
           <div><span class="crumb">başlangıç</span><h1 id="hello">merhaba 👋</h1></div>
-          <button class="btn" onclick="yeniYazi()">+ yeni yazı</button>
+          <div class="topbar-actions">
+            <button class="btn ghost" onclick="yeniEtkinlik()">+ yeni etkinlik</button>
+            <button class="btn" onclick="yeniYazi()">+ yeni yazı</button>
+          </div>
         </div>
 
         <div class="stats">
           <div class="tile gold"><div class="k">yayında yazı</div><div class="v" id="t-yazi">0</div><div class="d">canlı içerik</div><div class="glyph">¶</div></div>
-          <div class="tile purple"><div class="k">toplam okunma</div><div class="v">4.812</div><div class="d">demo veri</div><div class="glyph">◎</div></div>
-          <div class="tile paper"><div class="k">yaklaşan etkinlik</div><div class="v">2</div><div class="d">demo veri</div><div class="glyph">◆</div></div>
+          <div class="tile purple"><div class="k">güncel sayı</div><div class="v" id="t-sayi">03</div><div class="d" id="t-sayi-durum">pdf yok</div><div class="glyph">◎</div></div>
+          <div class="tile paper"><div class="k">etkinlik</div><div class="v" id="t-etkinlik">0</div><div class="d">canlı içerik</div><div class="glyph">◆</div></div>
           <div class="tile ink"><div class="k">yeni mesaj</div><div class="v">3</div><div class="d">demo veri</div><div class="glyph">✉</div></div>
         </div>
 
@@ -296,17 +312,56 @@
         </div>
       </section>
 
-      <!-- ETKINLIKLER (demo) -->
+      <!-- ETKINLIKLER (gerçek) -->
       <section class="page" id="page-etkinlikler">
-        <div class="topbar"><div><span class="crumb">kolektif</span><h1>etkinlikler</h1></div></div>
-        <div class="demo-note">bu bölüm şimdilik gösterimdir — kaydetme henüz bağlı değil. istenirse sonra canlıya bağlanır.</div>
+        <div class="topbar">
+          <div><span class="crumb">içerik · canlı</span><h1>etkinlikler</h1></div>
+          <button class="btn" onclick="yeniEtkinlik()">+ yeni etkinlik</button>
+        </div>
         <div class="panel">
-          <div class="panel-head"><h2>atölye & buluşmalar</h2><span class="sub">ankara</span></div>
+          <div class="panel-head"><h2>atölye & buluşmalar</h2><span class="sub">content/etkinlikler.json</span></div>
           <div class="panel-body">
             <table>
-              <thead><tr><th>etkinlik</th><th>tür</th><th>tarih</th><th>yer</th><th>kayıt</th></tr></thead>
+              <thead><tr><th>etkinlik</th><th>durum</th><th>tarih</th><th>yer</th><th style="text-align:right;">işlem</th></tr></thead>
               <tbody id="etkinlik-tablo"></tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SAYI AYARLARI (gerçek) -->
+      <section class="page" id="page-sayi">
+        <div class="topbar">
+          <div><span class="crumb">dergi · canlı</span><h1>sayı ayarları</h1></div>
+          <a class="btn ghost" href="/yayinlar/sayi/" target="_blank" rel="noopener">flipbook'u gör ↗</a>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>güncel sayı & pdf</h2><span class="sub">content/sayi.json</span></div>
+          <div class="panel-pad">
+            <div class="form-row2">
+              <div><label>sayı no</label><input id="s-no" type="text" placeholder="03" /></div>
+              <div><label>ay / dönem</label><input id="s-ay" type="text" placeholder="Aralık 2026" /></div>
+            </div>
+            <label>sayı başlığı</label>
+            <input id="s-baslik" type="text" placeholder="Aralık sayısı" />
+            <label>anasayfa kısa özeti</label>
+            <textarea id="s-ozet" style="min-height:86px;" placeholder="Bu sayıda neler var?"></textarea>
+
+            <label>dergi pdf dosyası (en fazla 3 MB)</label>
+            <div class="pdf-box">
+              <div class="pdf-info">
+                <b id="pdf-name">Henüz PDF yüklenmedi</b>
+                <span id="pdf-sub">Yüklenen PDF /yayinlar/sayi/ adresinde sayfa çevirmeli dergi olarak açılır.</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <input id="s-pdf-file" type="file" accept="application/pdf,.pdf" style="display:none;" onchange="pdfSec(this)" />
+                <button type="button" class="btn ghost sm" onclick="document.getElementById('s-pdf-file').click()">pdf seç</button>
+                <button type="button" class="btn ghost sm" id="pdf-iptal-btn" style="display:none;" onclick="pdfSecimIptal()">seçimi iptal et</button>
+              </div>
+            </div>
+            <div class="field-note">Vercel istek limiti nedeniyle PDF en fazla 3 MB olabilir (daha büyükse ilovepdf / smallpdf ile sıkıştırıp yükle). Yeni PDF seçmeden yalnızca sayı no veya ay bilgisini de güncelleyebilirsin.</div>
+
+            <button class="btn purple" id="sayi-kaydet-btn" onclick="sayiKaydet()">kaydet & yayınla</button>
           </div>
         </div>
       </section>
@@ -323,10 +378,10 @@
     </main>
   </div>
 
-  <!-- ===================== DRAWER ===================== -->
-  <div class="overlay" id="overlay" onclick="drawerKapat()"></div>
+  <!-- ===================== DRAWER: YAZI ===================== -->
+  <div class="overlay" id="overlay" onclick="tumDrawerKapat()"></div>
   <div class="drawer" id="drawer">
-    <div class="drawer-head"><h3 id="drawer-title">yeni yazı</h3><button class="x" onclick="drawerKapat()">×</button></div>
+    <div class="drawer-head"><h3 id="drawer-title">yeni yazı</h3><button class="x" onclick="tumDrawerKapat()">×</button></div>
     <div class="drawer-body">
       <label>başlık</label>
       <input id="f-baslik" type="text" placeholder="yazının başlığı" />
@@ -342,20 +397,65 @@
         <span id="upload-placeholder">henüz görsel seçilmedi</span>
       </div>
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
-        <input id="f-gorsel-file" type="file" accept="image/*" style="display:none;" onchange="gorselSec(this)" />
+        <input id="f-gorsel-file" type="file" accept="image/*" style="display:none;" onchange="gorselSec(this, 'yazi')" />
         <button type="button" class="btn ghost sm" onclick="document.getElementById('f-gorsel-file').click()">görsel seç</button>
-        <button type="button" class="btn ghost sm" id="gorsel-kaldir-btn" style="display:none;" onclick="gorselKaldir()">kaldır</button>
+        <button type="button" class="btn ghost sm" id="gorsel-kaldir-btn" style="display:none;" onclick="gorselKaldir('yazi')">kaldır</button>
         <span id="upload-status" class="field-note" style="margin:0;"></span>
       </div>
       <input id="f-gorsel" type="hidden" />
       <label>kısa özet</label>
       <textarea id="f-ozet" style="min-height:70px;" placeholder="iki cümlelik tanıtım"></textarea>
       <label>yazı içeriği</label>
-      <textarea id="f-icerik" placeholder="markdown yazabilirsin…"></textarea>
+      <textarea id="f-icerik" placeholder="yazı metni…"></textarea>
     </div>
     <div class="drawer-foot">
       <button class="btn full" id="kaydet-btn" onclick="yaziKaydet()">kaydet & yayınla</button>
-      <button class="btn ghost" onclick="drawerKapat()">vazgeç</button>
+      <button class="btn ghost" onclick="tumDrawerKapat()">vazgeç</button>
+    </div>
+  </div>
+
+  <!-- ===================== DRAWER: ETKİNLİK ===================== -->
+  <div class="drawer" id="drawer-ev">
+    <div class="drawer-head"><h3 id="ev-drawer-title">yeni etkinlik</h3><button class="x" onclick="tumDrawerKapat()">×</button></div>
+    <div class="drawer-body">
+      <label>etkinlik başlığı</label>
+      <input id="e-baslik" type="text" placeholder="ör. Seramik atölyesi" />
+      <div class="form-row2">
+        <div><label>tarih</label><input id="e-tarih" type="date" /></div>
+        <div>
+          <label>durum</label>
+          <select id="e-durum">
+            <option value="yaklasan">yaklaşan etkinlik</option>
+            <option value="gecmis">geçmiş etkinlik</option>
+          </select>
+        </div>
+      </div>
+      <label>yer</label>
+      <input id="e-yer" type="text" placeholder="Studio Rutubet, Ankara" />
+      <label>etkinlik görseli</label>
+      <div class="upload-box">
+        <img id="ev-upload-preview" style="display:none;" />
+        <span id="ev-upload-placeholder">henüz görsel seçilmedi</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
+        <input id="e-gorsel-file" type="file" accept="image/*" style="display:none;" onchange="gorselSec(this, 'ev')" />
+        <button type="button" class="btn ghost sm" onclick="document.getElementById('e-gorsel-file').click()">görsel seç</button>
+        <button type="button" class="btn ghost sm" id="ev-gorsel-kaldir-btn" style="display:none;" onclick="gorselKaldir('ev')">kaldır</button>
+        <span id="ev-upload-status" class="field-note" style="margin:0;"></span>
+      </div>
+      <input id="e-gorsel" type="hidden" />
+      <label>kısa özet (liste görünümü)</label>
+      <textarea id="e-ozet" style="min-height:70px;" placeholder="Tek paragraflık kısa davet"></textarea>
+      <label>detay metni (etkinlik sayfası)</label>
+      <textarea id="e-icerik" placeholder="Paragraflar arasında bir boş satır bırakabilirsin…"></textarea>
+      <div class="form-row2">
+        <div><label>kayıt / instagram linki</label><input id="e-link" type="text" placeholder="https://ig.me/m/daire4collective" /></div>
+        <div><label>buton metni</label><input id="e-buton" type="text" placeholder="Instagram’dan mesaj gönder" /></div>
+      </div>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn full" id="ev-kaydet-btn" onclick="etkinlikKaydet()">kaydet & yayınla</button>
+      <button class="btn ghost" onclick="tumDrawerKapat()">vazgeç</button>
     </div>
   </div>
 
@@ -363,9 +463,24 @@
 
   <script>
     /* ----------------- DURUM ----------------- */
-    let yazilar = [];        // dosya sırasıyla (yazilar.json ile aynı)
-    let duzenlenen = null;   // düzenlenen yazının gerçek index'i
+    let yazilar = [];
+    let etkinlikler = [];
+    let sayiMeta = { sayiNo: '03', ay: 'Aralık 2026', baslik: 'Aralık sayısı', ozet: '', pdf: '' };
+    let duzenlenen = null;
+    let duzenlenenEv = null;
+    let secilenPdf = null; // { filename, dataBase64, size }
     const TOKEN_KEY = 'd4_token', AD_KEY = 'd4_ad';
+
+    const esc = (s) => String(s ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+    function safeImg(raw) {
+      const s = String(raw || '').trim().replace(/^["']|["']$/g, '');
+      if (!s || /^[a-zA-Z]:[\\/]/.test(s) || s.includes('\\') || s.startsWith('file:')) return '';
+      if (/^https?:\/\//i.test(s) || s.startsWith('/') || s.startsWith('data:')) return s;
+      return '/' + s.replace(/^\.?\//, '');
+    }
 
     /* ----------------- GİRİŞ ----------------- */
     async function girisYap() {
@@ -400,6 +515,8 @@
       document.getElementById('side-ava').textContent = bashHarf(ad);
       cizDemo();
       yazilariYukle();
+      etkinlikleriYukle();
+      sayiyiYukle();
     }
 
     function cikis() {
@@ -412,7 +529,7 @@
 
     const bashHarf = (ad) => ad.split(' ').map(s => s[0]).join('').slice(0, 2).toLocaleUpperCase('tr');
 
-    /* ----------------- VERİ: YÜKLE / KAYDET ----------------- */
+    /* ----------------- YAZILAR: YÜKLE / KAYDET ----------------- */
     async function yazilariYukle() {
       try {
         const res = await fetch('/content/yazilar.json?t=' + Date.now());
@@ -430,24 +547,21 @@
         const d = await res.json().catch(() => ({}));
         if (res.status === 401) { toast('oturum doldu, tekrar giriş yap'); setTimeout(cikis, 1300); return false; }
         if (!res.ok || !d.ok) { toast('kaydedilemedi: ' + (d.error || res.status)); return false; }
-        toast('<b>kaydedildi</b> — site 1-2 dk içinde güncellenir');
+        toast('<b>kaydedildi</b> — site ~1 dk içinde güncellenir');
         return true;
       } catch (e) { toast('ağ hatası: kaydedilemedi'); return false; }
     }
 
-    /* ----------------- RENDER: YAZILAR ----------------- */
     const katSlug = k => ({ 'Sinema': 'sinema', 'Mimari & Felsefe': 'mimari', 'Karikatür': 'karikatur', 'Müzik': 'muzik', 'Genel': 'genel' }[k] || 'genel');
 
-    function thumbHTML(y) {
-      return y.gorsel
-        ? `<img class="thumb" src="${y.gorsel}" alt="" onerror="this.style.background='#d8d4cc';this.removeAttribute('src')" />`
+    function thumbHTML(raw) {
+      const src = safeImg(raw);
+      return src
+        ? `<img class="thumb" src="${esc(src)}" alt="" onerror="this.style.background='#d8d4cc';this.removeAttribute('src')" />`
         : `<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--muted)">d4</div>`;
     }
 
-    // dosya sırası ters çevrilir (en yeni üstte), gerçek index korunur
-    function siraliYazilar() {
-      return yazilar.map((y, i) => ({ y, i })).reverse();
-    }
+    function siraliYazilar() { return yazilar.map((y, i) => ({ y, i })).reverse(); }
 
     function yazilariCiz() {
       const filtre = document.getElementById('kat-filtre').value;
@@ -459,10 +573,10 @@
         tb.innerHTML = '<tr><td colspan="5" class="empty">' + (filtre ? 'bu kategoride yazı yok.' : 'henüz yazı yok — “+ yeni yazı” ile ekle.') + '</td></tr>';
       } else {
         tb.innerHTML = liste.map(({ y, i }) => `<tr>
-          <td><div style="display:flex;gap:12px;align-items:center;">${thumbHTML(y)}
-            <div><div class="row-title">${y.baslik || 'başlıksız'}</div><div class="row-sub">${y.tarih || ''}</div></div></div></td>
-          <td><span class="chip ${katSlug(y.kategori)}">${y.kategori || 'Genel'}</span></td>
-          <td class="row-sub">${y.yazar || ''}</td>
+          <td><div style="display:flex;gap:12px;align-items:center;">${thumbHTML(y.gorsel)}
+            <div><div class="row-title">${esc(y.baslik || 'başlıksız')}</div><div class="row-sub">${esc(y.tarih || '')}</div></div></div></td>
+          <td><span class="chip ${katSlug(y.kategori)}">${esc(y.kategori || 'Genel')}</span></td>
+          <td class="row-sub">${esc(y.yazar || '')}</td>
           <td><span class="pill">yayında</span></td>
           <td><div class="cell-actions">
             <button class="btn ghost sm" onclick="yaziDuzenle(${i})">düzenle</button>
@@ -472,9 +586,9 @@
 
       const son = siraliYazilar().slice(0, 5);
       document.getElementById('son-yazilar').innerHTML = son.length ? son.map(({ y, i }) => `<tr>
-        <td><div style="display:flex;gap:12px;align-items:center;">${thumbHTML(y)}
-          <div><div class="row-title" style="font-size:0.86rem;">${y.baslik || 'başlıksız'}</div>
-          <div class="row-sub"><span class="chip ${katSlug(y.kategori)}">${y.kategori || 'Genel'}</span></div></div></div></td>
+        <td><div style="display:flex;gap:12px;align-items:center;">${thumbHTML(y.gorsel)}
+          <div><div class="row-title" style="font-size:0.86rem;">${esc(y.baslik || 'başlıksız')}</div>
+          <div class="row-sub"><span class="chip ${katSlug(y.kategori)}">${esc(y.kategori || 'Genel')}</span></div></div></div></td>
         <td style="text-align:right;"><button class="btn ghost sm" onclick="yaziDuzenle(${i})">düzenle</button></td></tr>`).join('')
         : '<tr><td class="empty">henüz yazı yok.</td></tr>';
 
@@ -482,9 +596,184 @@
       document.getElementById('t-yazi').textContent = yazilar.length;
     }
 
-    /* ----------------- DRAWER ----------------- */
-    function drawerAc() { document.getElementById('overlay').classList.add('on'); document.getElementById('drawer').classList.add('on'); }
-    function drawerKapat() { document.getElementById('overlay').classList.remove('on'); document.getElementById('drawer').classList.remove('on'); duzenlenen = null; }
+    /* ----------------- ETKİNLİKLER: YÜKLE / KAYDET ----------------- */
+    async function etkinlikleriYukle() {
+      try {
+        const res = await fetch('/content/etkinlikler.json?t=' + Date.now());
+        const d = await res.json();
+        etkinlikler = Array.isArray(d.etkinlikler) ? d.etkinlikler : [];
+      } catch (e) { etkinlikler = []; }
+      etkinlikleriCiz();
+    }
+
+    async function etkinlikleriSunucuyaKaydet() {
+      const t = localStorage.getItem(TOKEN_KEY);
+      toast('etkinlikler kaydediliyor…');
+      try {
+        const res = await fetch('/api/save-etkinlikler', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+          body: JSON.stringify({ etkinlikler }),
+        });
+        const d = await res.json().catch(() => ({}));
+        if (res.status === 401) { toast('oturum doldu, tekrar giriş yap'); setTimeout(cikis, 1300); return false; }
+        if (!res.ok || !d.ok) { toast('kaydedilemedi: ' + (d.error || res.status)); return false; }
+        toast('<b>etkinlikler kaydedildi</b> — site ~1 dk içinde güncellenir');
+        return true;
+      } catch (e) { toast('ağ hatası: etkinlikler kaydedilemedi'); return false; }
+    }
+
+    function etkinlikleriCiz() {
+      const tb = document.getElementById('etkinlik-tablo');
+      const liste = etkinlikler.map((e, i) => ({ e, i })).reverse();
+      if (!liste.length) {
+        tb.innerHTML = '<tr><td colspan="5" class="empty">henüz etkinlik yok — “+ yeni etkinlik” ile ekle.</td></tr>';
+      } else {
+        tb.innerHTML = liste.map(({ e, i }) => {
+          const isUpcoming = e.durum === 'yaklasan';
+          return `<tr>
+            <td><div style="display:flex;gap:12px;align-items:center;">${thumbHTML(e.gorsel || '/kil.webp')}
+              <div><div class="row-title">${esc(e.baslik || 'Etkinlik')}</div><div class="row-sub">${esc((e.ozet || '').slice(0, 64))}</div></div></div></td>
+            <td><span class="chip ${isUpcoming ? 'yaklasan' : 'gecmis'}">${isUpcoming ? 'yaklaşan' : 'geçmiş'}</span></td>
+            <td class="row-sub mono">${esc(e.tarih || '')}</td>
+            <td class="row-sub">${esc(e.yer || '')}</td>
+            <td><div class="cell-actions">
+              <button class="btn ghost sm" onclick="etkinlikDuzenle(${i})">düzenle</button>
+              <button class="btn danger sm" onclick="etkinlikSil(${i})">sil</button>
+            </div></td>
+          </tr>`;
+        }).join('');
+      }
+      document.getElementById('c-etkinlikler').textContent = etkinlikler.length;
+      document.getElementById('t-etkinlik').textContent = etkinlikler.length;
+    }
+
+    /* ----------------- SAYI AYARLARI & PDF ----------------- */
+    async function sayiyiYukle() {
+      try {
+        const res = await fetch('/content/sayi.json?t=' + Date.now());
+        if (res.ok) sayiMeta = await res.json();
+      } catch {}
+      sayiyiCiz();
+    }
+
+    function sayiyiCiz() {
+      const no = String(sayiMeta.sayiNo || '03');
+      const ay = String(sayiMeta.ay || 'Aralık 2026');
+      document.getElementById('brand-line').textContent = `sayı ${no} · ${ay.toLocaleLowerCase('tr-TR')}`;
+      document.getElementById('t-sayi').textContent = no;
+      document.getElementById('t-sayi-durum').textContent = sayiMeta.pdf ? 'pdf yayında' : 'pdf henüz yok';
+
+      document.getElementById('s-no').value = no;
+      document.getElementById('s-ay').value = ay;
+      document.getElementById('s-baslik').value = sayiMeta.baslik || '';
+      document.getElementById('s-ozet').value = sayiMeta.ozet || '';
+      pdfKutusuGuncelle();
+    }
+
+    function pdfKutusuGuncelle() {
+      const nameEl = document.getElementById('pdf-name');
+      const subEl = document.getElementById('pdf-sub');
+      const iptalBtn = document.getElementById('pdf-iptal-btn');
+      if (secilenPdf) {
+        nameEl.textContent = `Yeni PDF seçildi: ${secilenPdf.filename}`;
+        subEl.textContent = `${(secilenPdf.size / (1024 * 1024)).toFixed(2)} MB — "kaydet & yayınla" butonuna basınca yüklenecek.`;
+        iptalBtn.style.display = 'inline-block';
+      } else if (sayiMeta.pdf) {
+        nameEl.textContent = `Yayındaki PDF: ${sayiMeta.pdf}`;
+        subEl.textContent = 'Yeni bir dosya seçersen mevcut PDF güncellenir; seçmezsen bu dosya korunur.';
+        iptalBtn.style.display = 'none';
+      } else {
+        nameEl.textContent = 'Henüz PDF yüklenmedi';
+        subEl.textContent = 'Yüklenen PDF /yayinlar/sayi/ adresinde sayfa çevirmeli dergi olarak açılır.';
+        iptalBtn.style.display = 'none';
+      }
+    }
+
+    async function pdfSec(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+        toast('lütfen geçerli bir PDF dosyası seç');
+        input.value = '';
+        return;
+      }
+      const MAX = 3 * 1024 * 1024;
+      if (file.size > MAX) {
+        toast('PDF 3 MB sınırını aşıyor — sıkıştırıp tekrar dene');
+        input.value = '';
+        return;
+      }
+      try {
+        const dataUrl = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.onerror = rej;
+          r.readAsDataURL(file);
+        });
+        const base64 = String(dataUrl).split(',')[1];
+        const cleanBase = file.name.replace(/\.pdf$/i, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-+|-+$)/g, '').slice(0, 40) || 'sayi';
+        secilenPdf = { filename: `${Date.now()}-${cleanBase}.pdf`, dataBase64: base64, size: file.size };
+        pdfKutusuGuncelle();
+      } catch {
+        toast('PDF okunamadı');
+      } finally {
+        input.value = '';
+      }
+    }
+
+    function pdfSecimIptal() {
+      secilenPdf = null;
+      pdfKutusuGuncelle();
+    }
+
+    async function sayiKaydet() {
+      const btn = document.getElementById('sayi-kaydet-btn');
+      const payload = {
+        sayiNo: document.getElementById('s-no').value.trim(),
+        ay: document.getElementById('s-ay').value.trim(),
+        baslik: document.getElementById('s-baslik').value.trim(),
+        ozet: document.getElementById('s-ozet').value.trim(),
+      };
+      if (secilenPdf) {
+        payload.filename = secilenPdf.filename;
+        payload.dataBase64 = secilenPdf.dataBase64;
+      }
+
+      btn.disabled = true;
+      btn.textContent = secilenPdf ? 'PDF yükleniyor…' : 'kaydediliyor…';
+      toast(secilenPdf ? 'PDF GitHub’a yükleniyor…' : 'sayı ayarları kaydediliyor…');
+
+      try {
+        const t = localStorage.getItem(TOKEN_KEY);
+        const res = await fetch('/api/upload-pdf', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+          body: JSON.stringify(payload),
+        });
+        const d = await res.json().catch(() => ({}));
+        if (res.status === 401) { toast('oturum doldu, tekrar giriş yap'); setTimeout(cikis, 1300); return; }
+        if (!res.ok || !d.ok) { toast('kaydedilemedi: ' + (d.error || res.status)); return; }
+        sayiMeta = d.sayi || { ...sayiMeta, ...payload, pdf: d.path || sayiMeta.pdf };
+        secilenPdf = null;
+        sayiyiCiz();
+        toast('<b>sayı kaydedildi</b> — ~1 dk içinde sitede görünür');
+      } catch {
+        toast('ağ hatası: sayı kaydedilemedi');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'kaydet & yayınla';
+      }
+    }
+
+    /* ----------------- DRAWER KONTROL ----------------- */
+    function tumDrawerKapat() {
+      document.getElementById('overlay').classList.remove('on');
+      document.getElementById('drawer').classList.remove('on');
+      document.getElementById('drawer-ev').classList.remove('on');
+      duzenlenen = null;
+      duzenlenenEv = null;
+    }
 
     function yeniYazi() {
       duzenlenen = null;
@@ -492,9 +781,10 @@
       ['f-baslik', 'f-yazar', 'f-gorsel', 'f-ozet', 'f-icerik'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('f-tarih').value = new Date().toISOString().slice(0, 10);
       document.getElementById('f-kategori').value = 'Genel';
-      gorselOnizleGoster('');
+      gorselOnizleGoster('', 'yazi');
       document.getElementById('upload-status').textContent = '';
-      drawerAc();
+      document.getElementById('overlay').classList.add('on');
+      document.getElementById('drawer').classList.add('on');
     }
 
     function yaziDuzenle(i) {
@@ -507,48 +797,99 @@
       document.getElementById('f-gorsel').value = y.gorsel || '';
       document.getElementById('f-ozet').value = y.ozet || '';
       document.getElementById('f-icerik').value = y.icerik || '';
-      gorselOnizleGoster(y.gorsel || '');
+      gorselOnizleGoster(safeImg(y.gorsel), 'yazi');
       document.getElementById('upload-status').textContent = '';
-      drawerAc();
+      document.getElementById('overlay').classList.add('on');
+      document.getElementById('drawer').classList.add('on');
     }
 
-    /* ----------------- GÖRSEL YÜKLEME ----------------- */
-    function gorselOnizleGoster(src) {
-      const img = document.getElementById('upload-preview');
-      const ph = document.getElementById('upload-placeholder');
-      const x = document.getElementById('gorsel-kaldir-btn');
+    function yeniEtkinlik() {
+      duzenlenenEv = null;
+      document.getElementById('ev-drawer-title').textContent = 'yeni etkinlik';
+      ['e-baslik', 'e-yer', 'e-gorsel', 'e-ozet', 'e-icerik'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('e-tarih').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('e-durum').value = 'yaklasan';
+      document.getElementById('e-link').value = 'https://ig.me/m/daire4collective';
+      document.getElementById('e-buton').value = 'Instagram’dan mesaj gönder';
+      gorselOnizleGoster('', 'ev');
+      document.getElementById('ev-upload-status').textContent = '';
+      document.getElementById('overlay').classList.add('on');
+      document.getElementById('drawer-ev').classList.add('on');
+    }
+
+    function etkinlikDuzenle(i) {
+      duzenlenenEv = i; const e = etkinlikler[i];
+      document.getElementById('ev-drawer-title').textContent = 'etkinliği düzenle';
+      document.getElementById('e-baslik').value = e.baslik || '';
+      document.getElementById('e-tarih').value = e.tarih || '';
+      document.getElementById('e-durum').value = e.durum || 'gecmis';
+      document.getElementById('e-yer').value = e.yer || '';
+      document.getElementById('e-gorsel').value = e.gorsel || '';
+      document.getElementById('e-ozet').value = e.ozet || '';
+      document.getElementById('e-icerik').value = e.icerik || '';
+      document.getElementById('e-link').value = e.link || 'https://ig.me/m/daire4collective';
+      document.getElementById('e-buton').value = e.butonMetni || 'Instagram’dan mesaj gönder';
+      gorselOnizleGoster(safeImg(e.gorsel), 'ev');
+      document.getElementById('ev-upload-status').textContent = '';
+      document.getElementById('overlay').classList.add('on');
+      document.getElementById('drawer-ev').classList.add('on');
+    }
+
+    /* ----------------- GÖRSEL YÜKLEME (YAZI + ETKİNLİK) ----------------- */
+    function gorselRefs(tip) {
+      if (tip === 'ev') {
+        return {
+          img: document.getElementById('ev-upload-preview'),
+          ph: document.getElementById('ev-upload-placeholder'),
+          x: document.getElementById('ev-gorsel-kaldir-btn'),
+          hidden: document.getElementById('e-gorsel'),
+          status: document.getElementById('ev-upload-status'),
+        };
+      }
+      return {
+        img: document.getElementById('upload-preview'),
+        ph: document.getElementById('upload-placeholder'),
+        x: document.getElementById('gorsel-kaldir-btn'),
+        hidden: document.getElementById('f-gorsel'),
+        status: document.getElementById('upload-status'),
+      };
+    }
+
+    function gorselOnizleGoster(src, tip) {
+      const r = gorselRefs(tip);
       if (src) {
-        img.src = src; img.style.display = 'block'; ph.style.display = 'none'; x.style.display = 'inline-block';
+        r.img.src = src; r.img.style.display = 'block'; r.ph.style.display = 'none'; r.x.style.display = 'inline-block';
       } else {
-        img.removeAttribute('src'); img.style.display = 'none'; ph.style.display = 'block'; x.style.display = 'none';
+        r.img.removeAttribute('src'); r.img.style.display = 'none'; r.ph.style.display = 'block'; r.x.style.display = 'none';
       }
     }
 
-    function gorselKaldir() {
-      document.getElementById('f-gorsel').value = '';
-      gorselOnizleGoster('');
-      document.getElementById('upload-status').textContent = '';
+    function gorselKaldir(tip) {
+      const r = gorselRefs(tip);
+      r.hidden.value = '';
+      gorselOnizleGoster('', tip);
+      r.status.textContent = '';
     }
 
-    async function gorselSec(input) {
+    async function gorselSec(input, tip) {
       const file = input.files && input.files[0];
       if (!file) return;
       if (!file.type.startsWith('image/')) { toast('lütfen bir görsel dosyası seç'); input.value = ''; return; }
       const MAX = 3 * 1024 * 1024;
       if (file.size > MAX) { toast('görsel çok büyük (en fazla 3MB)'); input.value = ''; return; }
 
-      const status = document.getElementById('upload-status');
-      status.textContent = 'yükleniyor…';
+      const r = gorselRefs(tip);
+      r.status.textContent = 'yükleniyor…';
 
       let dataUrl;
       try {
         dataUrl = await new Promise((res, rej) => {
-          const r = new FileReader();
-          r.onload = () => res(r.result);
-          r.onerror = rej;
-          r.readAsDataURL(file);
+          const fr = new FileReader();
+          fr.onload = () => res(fr.result);
+          fr.onerror = rej;
+          fr.readAsDataURL(file);
         });
-      } catch (e) { status.textContent = ''; toast('görsel okunamadı'); input.value = ''; return; }
+      } catch { r.status.textContent = ''; toast('görsel okunamadı'); input.value = ''; return; }
 
       const base64 = dataUrl.split(',')[1];
       const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
@@ -564,18 +905,19 @@
         });
         const d = await res.json().catch(() => ({}));
         if (res.status === 401) { toast('oturum doldu, tekrar giriş yap'); setTimeout(cikis, 1300); return; }
-        if (!res.ok || !d.ok) { status.textContent = ''; toast('yüklenemedi: ' + (d.error || res.status)); return; }
-        document.getElementById('f-gorsel').value = d.path;
-        gorselOnizleGoster(dataUrl);
-        status.textContent = 'yüklendi ✓';
-      } catch (e) {
-        status.textContent = '';
+        if (!res.ok || !d.ok) { r.status.textContent = ''; toast('yüklenemedi: ' + (d.error || res.status)); return; }
+        r.hidden.value = d.path;
+        gorselOnizleGoster(dataUrl, tip);
+        r.status.textContent = 'yüklendi ✓';
+      } catch {
+        r.status.textContent = '';
         toast('ağ hatası: görsel yüklenemedi');
       } finally {
         input.value = '';
       }
     }
 
+    /* ----------------- KAYDET / SİL ----------------- */
     async function yaziKaydet() {
       const v = id => document.getElementById(id).value.trim();
       if (!v('f-baslik')) { toast('başlık boş olamaz'); return; }
@@ -584,7 +926,7 @@
         kategori: v('f-kategori'), gorsel: v('f-gorsel'), ozet: v('f-ozet'), icerik: v('f-icerik'),
       };
 
-      const snapshot = JSON.parse(JSON.stringify(yazilar)); // başarısız olursa geri al
+      const snapshot = JSON.parse(JSON.stringify(yazilar));
       if (duzenlenen === null) yazilar.push(obj);
       else yazilar[duzenlenen] = { ...yazilar[duzenlenen], ...obj };
 
@@ -594,7 +936,7 @@
       btn.disabled = false; btn.textContent = 'kaydet & yayınla';
 
       if (!ok) { yazilar = snapshot; yazilariCiz(); return; }
-      drawerKapat(); yazilariCiz();
+      tumDrawerKapat(); yazilariCiz();
     }
 
     async function yaziSil(i) {
@@ -606,7 +948,44 @@
       if (!ok) { yazilar = snapshot; yazilariCiz(); }
     }
 
-    /* ----------------- NAV ----------------- */
+    async function etkinlikKaydet() {
+      const v = id => document.getElementById(id).value.trim();
+      if (!v('e-baslik')) { toast('etkinlik başlığı boş olamaz'); return; }
+      const obj = {
+        baslik: v('e-baslik'),
+        tarih: v('e-tarih'),
+        durum: v('e-durum') || 'yaklasan',
+        yer: v('e-yer'),
+        gorsel: v('e-gorsel'),
+        ozet: v('e-ozet'),
+        icerik: v('e-icerik'),
+        link: v('e-link') || 'https://ig.me/m/daire4collective',
+        butonMetni: v('e-buton') || 'Instagram’dan mesaj gönder',
+      };
+
+      const snapshot = JSON.parse(JSON.stringify(etkinlikler));
+      if (duzenlenenEv === null) etkinlikler.push(obj);
+      else etkinlikler[duzenlenenEv] = { ...etkinlikler[duzenlenenEv], ...obj };
+
+      const btn = document.getElementById('ev-kaydet-btn');
+      btn.disabled = true; btn.textContent = 'kaydediliyor…';
+      const ok = await etkinlikleriSunucuyaKaydet();
+      btn.disabled = false; btn.textContent = 'kaydet & yayınla';
+
+      if (!ok) { etkinlikler = snapshot; etkinlikleriCiz(); return; }
+      tumDrawerKapat(); etkinlikleriCiz();
+    }
+
+    async function etkinlikSil(i) {
+      if (!confirm('"' + (etkinlikler[i].baslik || 'bu etkinlik') + '" silinsin mi?')) return;
+      const snapshot = JSON.parse(JSON.stringify(etkinlikler));
+      etkinlikler.splice(i, 1);
+      etkinlikleriCiz();
+      const ok = await etkinlikleriSunucuyaKaydet();
+      if (!ok) { etkinlikler = snapshot; etkinlikleriCiz(); }
+    }
+
+    /* ----------------- NAV & TOAST ----------------- */
     function git(p) {
       document.querySelectorAll('.page').forEach(s => s.classList.remove('on'));
       document.querySelectorAll('.navlink').forEach(b => b.classList.remove('active'));
@@ -615,21 +994,15 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    /* ----------------- TOAST ----------------- */
     let toastT;
     function toast(msg) {
       const t = document.getElementById('toast');
       t.innerHTML = msg; t.classList.add('on');
-      clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600);
+      clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800);
     }
 
-    /* ----------------- DEMO BÖLÜMLERİ ----------------- */
+    /* ----------------- DEMO BÖLÜMLERİ (SADECE MESAJLAR) ----------------- */
     function cizDemo() {
-      const etkinlikler = [
-        { ad: 'seramik atölyesi', tur: 'atölye', tarih: '12 ara 2026', yer: 'studio rutubet', kayit: '18 / 20' },
-        { ad: 'açık mikrofon: oda sesleri', tur: 'buluşma', tarih: '20 ara 2026', yer: 'daire 4', kayit: '9 / 15' },
-        { ad: 'kısa film gösterimi', tur: 'gösterim', tarih: '08 kas 2026', yer: 'studio rutubet', kayit: 'dolu' },
-      ];
       const mesajlar = [
         { ad: 'Selin K.', bas: 'SK', konu: 'açık çağrı — şiir dosyası', on: 'merhaba, ocak sayısı için bir dosya göndermek istiyorum…', zaman: '2 sa', unread: true },
         { ad: 'Mert Y.', bas: 'MY', konu: 'seramik atölyesi kayıt', on: 'atölyede hâlâ yer var mı acaba? iki kişiyiz.', zaman: '5 sa', unread: true },
@@ -640,10 +1013,6 @@
         { ad: 'Can T.', tur: 'fotoğraf serisi', durum: 'inceleniyor' },
         { ad: 'Ece M.', tur: 'deneme yazısı', durum: 'kabul' },
       ];
-
-      document.getElementById('etkinlik-tablo').innerHTML = etkinlikler.map(e => `<tr>
-        <td class="row-title">${e.ad}</td><td><span class="chip genel">${e.tur}</span></td>
-        <td class="row-sub mono">${e.tarih}</td><td class="row-sub">${e.yer}</td><td class="mono">${e.kayit}</td></tr>`).join('');
 
       document.getElementById('mesaj-liste').innerHTML = mesajlar.map(m => `<div class="msg-item ${m.unread ? 'unread' : ''}">
         <div class="msg-ava">${m.bas}</div>
