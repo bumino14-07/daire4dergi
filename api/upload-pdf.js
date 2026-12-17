@@ -127,6 +127,7 @@ module.exports = async (req, res) => {
       sayiNo: body.sayiNo !== undefined ? String(body.sayiNo).trim() : (currentMeta.sayiNo || ''),
       ay: body.ay !== undefined ? String(body.ay).trim() : (currentMeta.ay || ''),
       baslik: body.baslik !== undefined ? String(body.baslik).trim() : (currentMeta.baslik || ''),
+      ozet: body.ozet !== undefined ? String(body.ozet).trim() : (currentMeta.ozet || ''),
       pdf: uploadedPdfPath || (body.pdf !== undefined ? String(body.pdf).trim() : (currentMeta.pdf || '')),
       guncellemeTarihi: new Date().toISOString().slice(0, 10),
     };
